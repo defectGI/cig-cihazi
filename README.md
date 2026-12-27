@@ -67,4 +67,6 @@ Hangi program lazım: Debian/Ubuntu'da `sudo apt install make git gcc gcc-arm-no
 4. Bir şeyi neden değiştirdiğini [kararlar.md](belgeler/kararlar.md) dosyasına, ne değiştiğini [DEGISIKLIKLER.md](DEGISIKLIKLER.md) dosyasına yaz.
 5. Ölçülen her gerçek değer (menzil, akım, endüktans) [test raporuna](belgeler/9-test-raporu.md) girer ve hesaplanmış değerin yerini alır.
 
+Dışarıdan katkı pull request ile olur, depo sahibi onaylar: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Lisans henüz seçilmedi.
