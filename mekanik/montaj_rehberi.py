@@ -189,7 +189,7 @@ with PdfPages(Path(__file__).parent.parent / "belgeler" / "montaj-rehberi.pdf") 
                 "11 vida M3 × 12 ve 6 vida M2,5 × 6, hepsi paslanmaz. Başka vida yok",
                 "80 cm Ø 3 mm silikon sünger fitil. Başka fitil yok",
                 "2 ePTFE membran (Ø 12,5 mm), 1 mıknatıs (Ø 6 × 3 mm), 1 yay (tel 1,0, dış çap 11, boy 10 mm)",
-                "Şeffaf film ve ince çift taraflı bant (72 × 36 mm), köpük bant, 4 kablo bağı, 15 cm ip",
+                "Şeffaf film ve ince çift taraflı bant (72 × 36 mm), köpük bant, 5 kablo bağı, 15 cm ip",
                 "Basılmış parçalar: mekanik/stl. Mandal ve burçtan ikişer tane",
             ],
         ),
