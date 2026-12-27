@@ -20,7 +20,6 @@
 | 14 | 3 | Yazılım | Aramanın ilk saniyelerinde fazladan görünen cihaz | `make test`te ve ekran resimlerinde yok |
 | 15 | 3 | Elektronik | R7: 450 kHz engelleme; R8: ekran modülü ile buzzer'ın alt sıcaklık sınırı | belge 1'de durum güncel |
 | 16 | 3 | Yazılım | PlatformIO ile derlemeyi dene ya da `platformio.ini`'yi sil | biri yapıldı |
-| 17 | 3 | Hepsi | Lisans seç | `LICENSE` dosyası var |
 
 ## Bilinen riskler
 

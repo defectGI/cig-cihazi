@@ -8,4 +8,6 @@ Depoyu herkes okuyabilir. Ana dala (`main`) giren her değişikliği depo sahibi
 4. Pull request aç: ne değişti, neden, nasıl denedin.
 5. Onay gelince birleştirilir.
 
+Gönderdiğin katkı, dokunduğun dosyanın [lisansıyla](README.md#lisans) yayımlanır.
+
 Sürekli katkı verecekler depoya collaborator olarak eklenebilir. O zaman fork gerekmez ama değişiklik yine pull request ve onayla girer.

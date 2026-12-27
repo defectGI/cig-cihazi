@@ -14,6 +14,10 @@
 - Yeni yardımcılar: ferrit kesme kalıbı, sarma mili. Yeni belge: resimli montaj rehberi.
 - Denetime iki bölüm eklendi: antenlerin uzaklığı ve montaj.
 
+**Depo**
+- Herkese açıldı. `main` dalına pull request ve depo sahibinin onayıyla girilir ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- Lisans seçildi: yazılım GPL-3.0 ya da sonrası, geri kalanı CERN-OHL-S-2.0.
+
 ## 2026-12-27
 
 **Kart 2** (sipariş verilmedi)

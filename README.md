@@ -69,4 +69,18 @@ Hangi program lazım: Debian/Ubuntu'da `sudo apt install make git gcc gcc-arm-no
 
 Dışarıdan katkı pull request ile olur, depo sahibi onaylar: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Lisans henüz seçilmedi.
+## Lisans
+
+Al, kullan, değiştir, üret, sat. Tek şart: değiştirip dağıtırsan ya da ürününü verirsen kendi kaynaklarını da aynı lisansla açık ver. Bağlayıcı olan lisans metinleri, bu özet değil.
+
+| Ne | Lisans |
+| --- | --- |
+| Yazılım ve bütün betikler: `yazilim/`, bütün `.py`, `.sh` ve `Makefile` dosyaları | GPL-3.0 ya da sonrası, [metin](LICENSE-GPL.txt) |
+| Geri kalan her şey: kart, kutu, üretim dosyaları, belgeler | CERN-OHL-S-2.0, [metin](LICENSE-CERN-OHL-S.txt) |
+
+Telif: 2026 defectGI ve katkı verenler. Kaynağın yeri: https://github.com/defectGI/cig-cihazi
+
+Bu iki lisansın dışında kalanlar:
+
+- **Bilkent DOST logosu** (`mekanik/logo-dost.svg` ve kapaktaki kazıma) topluluğundur. Kendi cihazını yapıyorsan kaldır: `kutu.py` içinde logoyu kazan döngüyü sil.
+- ST ve Arm kütüphaneleri kendi lisanslarıyla gelir: [yazilim/UCUNCU-TARAF.txt](yazilim/UCUNCU-TARAF.txt).

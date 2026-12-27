@@ -34,3 +34,4 @@ Bir şeyi neden böyle yaptığımız. Yeni karar en alta, sıradaki numarayla e
 | K28 | Önerilen malzeme ASA | PETG'den %16 hafif, güneşe ve soğuğa dayanıklı. Kapalı kasalı yazıcı ister; yoksa PETG ile cihaz 26 g ağır | PETG, naylon (PA12) |
 | K29 | Üç kapakta da aynı Ø 3 mm sünger fitil, bütün M3 vidalar 12 mm | Karıştırılacak şey kalmıyor. Yumuşak fitil kapağın kenarını vidalar arasında daha az kaldırıyor: 0,9 mm ezilmenin en çok 0,2 mm'si gidiyor, eskiden 0,4'ün 0,28'i | İçi dolu Ø 2 mm fitil (kutu 1–2), kısa vidayla 3 g kazanmak |
 | K30 | Yanlış montaj denetimle engellenir | "Dikkat et" yazmak yerine parça yanlış yere girmesin; `denetle.py` bölüm 7 yanlış takmayı deneyip girmediğine bakar | Sadece belgede uyarmak |
+| K31 | Yazılım GPL-3.0 ya da sonrası, kart, kutu ve belgeler CERN-OHL-S-2.0 | Ekip değiştirenin de paylaşmasını istedi. GPL 3, ST ve Arm'ın Apache-2.0 dosyalarıyla uyumlu; GPL 2 değil | MIT + CERN-OHL-P (değiştiren paylaşmak zorunda kalmaz) |
