@@ -1,0 +1,7 @@
+cadquery==2.8.0
+trimesh==5.2.6
+numpy==2.5.3
+scipy==1.18.1
+opencv-python-headless==5.0.0.93
+matplotlib==3.11.2
+vtk==9.6.2

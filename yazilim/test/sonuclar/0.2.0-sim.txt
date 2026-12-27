@@ -1,0 +1,53 @@
+1) Mesafe (verici tam bize dönük, 50 Hz kayma, 100 ms darbe, 10 sn dinleme, tam ADC yolu)
+  gercek   0.5 m ->   0.5 m  aci    0  darbe 10/10  snr 23761592320  kayma  50.0 Hz  sure 100  periyot 1000  (liste 1)
+  gercek   1.0 m ->   1.0 m  aci    0  darbe 10/10  snr 371276096  kayma  50.0 Hz  sure 100  periyot 1000  (liste 1)
+  gercek   2.0 m ->   2.0 m  aci    0  darbe 10/10  snr 601903488  kayma  50.0 Hz  sure 101  periyot 1000  (liste 1)
+  gercek   3.0 m ->   3.0 m  aci   -0  darbe 10/10  snr  56643288  kayma  50.0 Hz  sure 100  periyot 1000  (liste 1)
+  gercek   5.0 m ->   5.0 m  aci    0  darbe 10/10  snr   2294510  kayma  50.0 Hz  sure 101  periyot 1000  (liste 1)
+  gercek  10.0 m ->  10.0 m  aci   -0  darbe 10/10  snr     38884  kayma  50.0 Hz  sure 100  periyot 1000  (liste 1)
+  gercek  15.0 m ->  14.9 m  aci    0  darbe 10/10  snr      3683  kayma  50.1 Hz  sure 101  periyot 1000  (liste 1)
+  gercek  20.0 m ->  19.9 m  aci    1  darbe 10/10  snr       663  kayma  49.8 Hz  sure 100  periyot 1000  (liste 1)
+  gercek  25.0 m ->  25.2 m  aci    4  darbe 10/10  snr       154  kayma  50.1 Hz  sure  99  periyot  999  (liste 1)
+  gercek  30.0 m ->  29.2 m  aci    2  darbe 10/10  snr        68  kayma  50.1 Hz  sure  98  periyot  994  (liste 1)
+  gercek  35.0 m ->  34.8 m  aci   -5  darbe  4/10  snr        24  kayma  49.1 Hz  sure   0  periyot  971  (liste 1)
+  gercek  40.0 m ->  37.0 m  aci   11  darbe  5/10  snr        15  kayma  49.7 Hz  sure   0  periyot  997  (liste 1)
+  gercek  45.0 m -> bulunamadi
+  gercek  50.0 m -> bulunamadi
+  gercek  55.0 m -> bulunamadi
+  gercek  60.0 m -> bulunamadi
+2) Menzil: 10 saniye dinleyince bulma olasiligi (100 deneme, rastgele frekans/ritim)
+  karsilikli   20 m: 100%  ort. hata %1  hayalet 0
+  karsilikli   25 m: 100%  ort. hata %1  hayalet 1
+  karsilikli   30 m: 100%  ort. hata %3  hayalet 0
+  karsilikli   35 m: 100%  ort. hata %3  hayalet 0
+  karsilikli   40 m:  85%  ort. hata %7  hayalet 1
+  karsilikli   45 m:   6%  ort. hata %13  hayalet 0
+  karsilikli   50 m:   1%  ort. hata %25  hayalet 0
+  karsilikli   55 m:   0%  ort. hata %0  hayalet 0
+  karsilikli   60 m:   0%  ort. hata %0  hayalet 0
+  yan yatik   20 m: 100%  ort. hata %2  hayalet 0
+  yan yatik   25 m: 100%  ort. hata %3  hayalet 1
+  yan yatik   30 m:  98%  ort. hata %4  hayalet 0
+  yan yatik   35 m:  17%  ort. hata %14  hayalet 0
+  yan yatik   40 m:   0%  ort. hata %0  hayalet 0
+  yan yatik   45 m:   0%  ort. hata %0  hayalet 0
+  yan yatik   50 m:   0%  ort. hata %0  hayalet 0
+  yan yatik   55 m:   0%  ort. hata %0  hayalet 0
+  yan yatik   60 m:   0%  ort. hata %0  hayalet 0
+3) Bos hava, 30 dakika: yanlis alarm
+  yanlis gosterilen saniye: 0 / 1800   (sigma: gur X 72.1 nV)
+4) Yon ve egiklik (10 m)
+  gercek  -80 ->  -80 derece (10.0 m)
+  gercek  -40 ->  -40 derece (10.0 m)
+  gercek    0 ->   -0 derece (10.0 m)
+  gercek   40 ->   40 derece (10.0 m)
+  gercek   80 ->   80 derece (10.0 m)
+5) Coklu verici: 20 sn dinleme, 200 rastgele sahne (3-25 m, farkli yonler)
+  2 cihaz (farkli frekans): sayi dogru %98, eksik %1, fazla %0 | mesafe+ritim dogru %98
+  3 cihaz (farkli frekans): sayi dogru %93, eksik %5, fazla %1 | mesafe+ritim dogru %95
+  4 cihaz (farkli frekans): sayi dogru %81, eksik %17, fazla %1 | mesafe+ritim dogru %93
+  2 cihaz (ayni frekans, 5 Hz icinde): sayi dogru %92, eksik %6, fazla %1 | mesafe+ritim dogru %90
+  3 cihaz (ayni frekans, 5 Hz icinde): sayi dogru %71, eksik %26, fazla %2 | mesafe+ritim dogru %81
+  4 cihaz (ayni frekans, 5 Hz icinde): sayi dogru %21, eksik %75, fazla %3 | mesafe+ritim dogru %53
+6) Isaretleme: 3 cihaz, en yakini isaretle, 60 sn boyunca isaret korunuyor mu? (100 sahne)
+  korunan 93, geri gelen 7

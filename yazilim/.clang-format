@@ -1,0 +1,18 @@
+# make -C yazilim bicimle
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AlignTrailingComments: false
+AlignConsecutiveMacros: true
+ReflowComments: false
+SortIncludes: Never
+IndentCaseLabels: true
+SpacesBeforeTrailingComments: 2
+InsertBraces: false
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1

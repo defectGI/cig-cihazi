@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.stl binary
+*.zip binary
+*.bin binary
+*.hex binary
+*.step -diff
+*.kicad_pcb -diff

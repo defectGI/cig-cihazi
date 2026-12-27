@@ -1,0 +1,33 @@
+1) Ekranlar
+  acilis       t=    0.9 s  darbe 0
+  yayin_test   t=    5.4 s  darbe 35
+  yayin        t=   20.4 s  darbe 80
+  pil          t=   35.0 s  darbe 123
+  anten        t=   57.0 s  darbe 173
+  grup         t=   71.0 s  darbe 207
+  menu_yayin   t=   82.0 s  darbe 247
+  bekleme      t=   98.0 s  darbe 287
+  arama_yok    t=  107.0 s  darbe 319
+  arama_3      t=  121.0 s  darbe 351
+  menu_arama   t=  132.0 s  darbe 383
+  tarama       t=  148.5 s  darbe 415
+  ince         t=  162.5 s  darbe 447
+  isaretlendi  t=  175.2 s  darbe 479
+  isaret_sonrasi t=  192.2 s  darbe 511
+  hareketsiz   t=  323.2 s  darbe 543
+  geri_yayin   t=  483.2 s  darbe 630
+  hareketsizlikten sonra atilan darbe: 119
+1b) Tus takili kalirsa
+  yayindayken 20. sn'den sonra hep basili        darbe 205, en uzun ara 6.7 sn, son darbeden beri 0.4 sn, yukleme modu 0
+  cihaz tus basili aciliyor, hic birakilmiyor    darbe  88, en uzun ara 1.0 sn, son darbeden beri 0.5 sn, yukleme modu 0
+  aramada hareketsiz, 60. sn'den sonra basili    darbe 163, en uzun ara 199.8 sn, son darbeden beri 0.1 sn, yukleme modu 0
+  basili ac, birak, tekrar bas (USB yukleme)     darbe  36, en uzun ara 1.0 sn, son darbeden beri 0.0 sn, yukleme modu 1
+2) Ok, darbeler arasinda gyro ile dogru kaliyor mu?  (hedef 12 m, arayan 40 derece/sn donuyor)
+  1 saniyede 40 derece donerken ortalama hata 0.7, en cok 0.7 derece
+2b) Numara tanima: 2 bizim + 1 yabanci cihaz, 5-25 m, 20 sn, 200 sahne
+  bizimkiler: dogru numara 388, yanlis numara 0, '?' 8  |  yabanciya numara verilen 6/192
+3) Sanal arama: 60 x 60 m alanda gomulu cihazlar, 1 m derin, arayan oku takip ediyor
+  1 cihaz: 20/20 sahnede hepsi bulundu (10 dk icinde), toplam 20/20 cihaz | ilki ort. 116 sn, sonuncusu 116 sn | bosa isaretleme 2
+  2 cihaz: 19/20 sahnede hepsi bulundu (10 dk icinde), toplam 39/40 cihaz | ilki ort. 106 sn, sonuncusu 221 sn | bosa isaretleme 2
+  3 cihaz: 17/20 sahnede hepsi bulundu (10 dk icinde), toplam 57/60 cihaz | ilki ort. 98 sn, sonuncusu 337 sn | bosa isaretleme 8
+  4 cihaz: 11/20 sahnede hepsi bulundu (10 dk icinde), toplam 70/80 cihaz | ilki ort. 104 sn, sonuncusu 468 sn | bosa isaretleme 7
