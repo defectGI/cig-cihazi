@@ -23,6 +23,7 @@ import yakinlik
 from kutu import *
 
 hata = []
+kapak = kapak_yazisiz  # yazılar sadece dış yüzden 0,4-0,7 mm eksiltir, çakışma sonucunu değiştirmez
 
 
 def hacim(s):
@@ -43,7 +44,7 @@ def kati():
 
 def cakisma():
     print("2) çakışma")
-    hepsi = {**PARCA, **{k: v for k, v in D.items() if k != "sargi"}}
+    hepsi = {**PARCA, "kapak": kapak, **{k: v for k, v in D.items() if k != "sargi"}}
     bulunan = {(a, b): hacim(hepsi[a].intersect(hepsi[b])) for a, b in itertools.combinations(hepsi, 2)}
     kotu = {k: round(v, 2) for k, v in bulunan.items() if v > 0.01}
     bak(not kotu, f"{len(bulunan)} çift denendi" + (f", çakışan: {kotu}" if kotu else ", çakışan yok"))
@@ -130,7 +131,7 @@ def su():
     }
     takili = {
         "gövde": govde,
-        "kapak": kapak,
+        "kapak": PARCA["kapak"],
         "pil kapağı": pil,
         "USB kapağı": usbk,
         "film": box(FX0, FX1, FY0, FY1, IH + KT - 0.01, IH + KT + 0.6),

@@ -10,6 +10,7 @@ Bir ölçüyü değiştirince:  make -C mekanik     (denetler, sonra stl/ ve ste
 import itertools
 import json
 import math
+import re
 from pathlib import Path
 
 import cadquery as cq
@@ -340,11 +341,12 @@ for i in range(3):
 k = k.union(cyl(VX, VY, IH - 0.8, IH + 0.3, 16.6).cut(cyl(VX, VY, IH - 1, IH + 0.31, 13.4)))  # membranı ortalayan alçak halka
 
 
+kazi = []  # kapağın üstüne kazılacak yazılar ve logo: hepsi en sonda bir kerede çıkarılır
+
+
 def yaz(t, x, y, s, d=0.6):
-    global k
-    w = cq.Workplane("XY").text(t, s, d + 0.5, combine=False, font="Liberation Sans", kind="bold").translate((x, y, IH + KT - d))
-    for q in w.solids().vals():
-        k = k.cut(cq.Workplane(obj=q))
+    global kazi
+    kazi += cq.Workplane("XY").text(t, s, d + 0.5, combine=False, font="Liberation Sans", kind="bold").translate((x, y, IH + KT - d)).solids().vals()
 
 
 ok = (
@@ -352,11 +354,23 @@ ok = (
     .polyline([(-2.2, -13), (2.2, -13), (2.2, 2), (7.5, 2), (0, 13), (-7.5, 2), (-2.2, 2)])
     .close()
     .extrude(1.5)
-    .translate((IW / 2, IL - 24, IH + KT - 0.7))
+    .translate((63.5, 97, IH + KT - 0.7))
 )
 k = k.cut(ok)
-yaz("457 kHz", IW / 2, IL - 47, 8)
+yaz("457 kHz", 62, 75.5, 8)
 yaz("MENU", TX + 3.2, TY + 28.5, 3.6)
+# ---- sol ön köşe: Bilkent DOST logosu (çap 44), altında künye.  Bu yüz tablada basılır: çizgi 0,4 mm'den ince, harf 3,4'ten küçük olursa dolar
+KUNYE = ("PROTOTİP", "ARALIK 2026", "TEST AMAÇLI")
+LX, LY, LD = 25.0, 99.0, 0.4  # logonun ortası ve derinliği
+cizgi = lambda n: cq.Workplane("XY").polyline([(LX + x, LY - y) for x, y in n]).close().extrude(LD + 0.5).translate((0, 0, IH + KT - LD))
+for yol in re.findall(r' d="([^"]+)"', (Path(__file__).parent / "logo-dost.svg").read_text(encoding="utf-8")):
+    dis, *ic = [[tuple(map(float, n.split(","))) for n in re.findall(r"[-.\d]+,[-.\d]+", p)] for p in yol.split("Z")[:-1]]
+    w = cizgi(dis)
+    for n in ic:
+        w = w.cut(cizgi(n))
+    kazi += w.solids().vals()
+for i, t in enumerate(KUNYE):
+    yaz(t, LX, LY - 26.4 - 4.4 * i, 3.4, 0.4)
 for i, (x, y) in enumerate(KV):  # sıkma sırası: önce ortalar, sonra köşeler çapraz
     a, b_ = IW / 2 - x, IL / 2 - y
     if i < 4:
@@ -368,7 +382,8 @@ for x, i in ((FX0 - 0.3, 1), (FX1 + 0.3, -1)):  # filmin dört köşesi: L çizg
         q = box(0, 5, -0.5, 0, IH + KT - 0.3, IH + KT + 1).union(box(-0.5, 0, -0.5, 5, IH + KT - 0.3, IH + KT + 1))
         q = q if i > 0 else q.mirror("YZ")
         k = k.cut((q if j > 0 else q.mirror("XZ")).translate((x, y, 0)))
-kapak = k
+kapak_yazisiz = k  # denetim ve dayanım hesabı bununla: yüzlerce harf kenarı onları dakikalarca yavaşlatıyor
+kapak = cq.Workplane(obj=k.val().cut(*kazi)) if kazi else k
 # ---- tuş çubuğu: karttaki tuşun üstünde durur, film üstünden basılır
 CB = PT + 1.5 + 0.1
 CU = IH + KT - FT - 0.1

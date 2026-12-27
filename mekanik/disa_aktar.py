@@ -66,4 +66,4 @@ if __name__ == "__main__":
     a = cq.Assembly(name="cig-cihazi")
     for ad, s in {**PARCA, **D}.items():
         a.add(s, name=ad, color=cq.Color(*RENK.get(ad, TURUNCU)))
-    a.export(str(STEP / "montaj.step"))
+    a.export(str(STEP / "montaj.step"), write_pcurves=False)  # pcurve olmadan dosya üçte bire iner

@@ -96,8 +96,8 @@ def yay(x, maske, agirlik, eksen, N):
 
 
 def kapak():
-    x, e, yuz = ag(K["kapak"], 7, 1.4)
-    print(f"kapak ({len(e)} eleman)")
+    x, e, yuz = ag(K["kapak_yazisiz"], 7, 1.4)
+    print(f"kapak, yazısız ({len(e)} eleman)")
     vida = {}
     for a, b in KV:
         for n in np.where((np.hypot(x[:, 0] - a, x[:, 1] - b) < 3.5) & (abs(x[:, 2] - (IH + KT - 1.2)) < 0.05))[0]:

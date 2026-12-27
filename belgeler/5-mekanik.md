@@ -107,6 +107,12 @@ Kapakların sertliği yüzün kalınlığından değil altındaki derin ince kir
 
 ASA (kapalı kasalı yazıcı ister) ya da PETG, 0,2 mm katman, 4 duvar, %30 dolgu. STL'ler tablaya konacak yönde kayıtlı. Destek gövdede iki yere: yan duvardaki yuvarlak göbeğin altına ve pil odasının tavanına (alttaki açıklıktan sökülür). Geri kalan çıkıntılar 45° ya da en çok 10 mm köprü. Kapak için düz (dokusuz) tabla.
 
+## Kapaktaki yazılar
+
+Logo `mekanik/logo-dost.svg` dosyasından, künye `kutu.py` içindeki `KUNYE` satırından gelir; yeni kutu basınca tarihi orada değiştir. Hepsi 0,4 mm uçla basılacak kalınlıkta. Çap 44 mm'den küçülürse çevre yazısı okunmaz.
+
+Logo kulübün sitesindekinden çıkarıldı. Basılabilsin diye üç şey değişti: çevre yazısının harf arası açıldı, 1989 biraz büyüdü, ince çizgiler kalınlaştı. Renk yok.
+
 ## Ölçü değiştirmek
 
 1. `kutu.py` içindeki sayıyı değiştir. Kartla ilgiliyse sayı burada değil KiCad'dedir ([Arayüzler](6-arayuzler.md)).

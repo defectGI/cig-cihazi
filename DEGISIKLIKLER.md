@@ -10,6 +10,7 @@
 - Dayanım (hesap): kapak aynı yükte %40 daha az esniyor ama kirişlerin dibinde gerilme 15'ten 25 MPa'a çıktı; gövdede en çok %20 arttı. Hepsi malzemenin sınırının altında ([test raporu](belgeler/9-test-raporu.md)).
 - **Tek tip vida ve fitil:** bütün M3'ler 12 mm, üç kapakta da Ø 3 mm sünger fitil. İçi dolu Ø 2 mm fitil vidaların arasında kapağın kenarını 0,28 mm kaldırıyordu (ezilmesi 0,4 mm).
 - **Yanlış takılamaz:** her anten ve makara sadece kendi yerine oturur; harfler makarada, tabanda ve kartta aynı. Vida sırası kapakta yazar, filmin köşeleri çizili, membranların yeri halkalı.
+- Kapağa Bilkent DOST logosu ve künye (PROTOTİP, ARALIK 2026, TEST AMAÇLI) geldi; ok ve 457 kHz yazısı sağa kaydı.
 - Yeni yardımcılar: ferrit kesme kalıbı, sarma mili. Yeni belge: resimli montaj rehberi.
 - Denetime iki bölüm eklendi: antenlerin uzaklığı ve montaj.
 
