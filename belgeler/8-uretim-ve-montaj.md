@@ -1,5 +1,7 @@
 # 8. Üretim ve montaj
 
+Toplarken elinin altında dursun: [resimli montaj rehberi](montaj-rehberi.pdf). Burada aynı adımların ayrıntısı var.
+
 ## Alınacaklar (bir cihaz için)
 
 | Parça | Adet | Dikkat edilecek | Nereden |
@@ -10,20 +12,18 @@
 | 0,96" I2C OLED, SSD1306 | 1 | Bacak sırası GND-VCC-SCL-SDA, kart 27 × 27 mm, bacakları lehimli gelsin | [Robotistan](https://www.robotistan.com/096-inch-i2c-oled-ekran-ssd1306), 169 TL |
 | 3'lü AA pil yatağı, kablolu | 1 | Yan yana dizili, kapaksız; en fazla 61 × **48** × 17 mm | Elektronikçi |
 | AA lityum pil (1,5 V) | 3 | Lityum demir disülfür (Energizer L91 gibi). Alkalin de çalışır ama −20 °C'de kapasitesinin çoğunu veremez | Market |
-| Silikon fitil, Ø 2 mm, içi dolu, 40–60 Shore | 60 cm | Ana kapak ve USB kapağı | Contacı / kauçukçu |
-| Silikon **sünger** fitil, Ø 3 mm, kapalı gözenekli | 30 cm | Pil kapağı. İçi dolu fitil burada çok sert kalır | Contacı / kauçukçu |
+| Silikon **sünger** fitil, Ø 3 mm, kapalı gözenekli | 80 cm | Üç kapağın da contası. İçi dolu olanı alma, çok sert | Contacı / kauçukçu |
 | Basma yay, paslanmaz: tel 1,0, dış çap 11, boy 10 mm | 1 | Yan kolun kilidi | Yaycı, AliExpress |
 | İp, 2 mm | 15 cm | Pil kapağı düşmesin | |
-| Köpük bant, çift taraflı | 3 parça | Pil yatağını odanın tavanına tutturur | Kırtasiye |
+| Köpük bant, çift taraflı, 1 mm | 4 parça | Pil yatağını odanın tavanına tutturur, Z anteninin üstüne yastık olur | Kırtasiye |
 | Neodimyum mıknatıs Ø 6 × 3 mm | 1 | Yan kolun içine; N35 ya da güçlüsü | [Cimri](https://www.cimri.com/yuvarlak-miknatis), 50 adet 319 TL |
 | ePTFE havalandırma membranı, yapışkanlı, Ø 12,5 mm | 2 | Gore VE7 ya da benzeri, IP67 yazsın | [RS](https://uk.rs-online.com/web/p/enclosure-ventilation/2842971?gb=s), AliExpress |
 | Şeffaf PET film, 0,2 mm | 72 × 36 mm | Ekranın, tuşun ve buzzer'ın üstünü tek parça kapatır | Kırtasiye |
 | Çift taraflı ince bant, 0,1–0,2 mm | 72 × 36 mm | Tek parça levha ya da geniş rulo, eklemesiz | Kırtasiye |
 | RTV silikon | 1 küçük tüp | Fitilin birleşim yerlerine, membranların kenarına ve pil kablosunun çanağına | Hırdavatçı |
-| Vida M3 × 12, paslanmaz, silindir başlı | 10 | 8'i kapak, 2'si pil mandalları | Hırdavatçı |
-| Vida M3 × 8 | 1 | Yan kol | Hırdavatçı |
+| Vida M3 × 12, paslanmaz, silindir başlı | 11 | 8'i kapak, 2'si pil mandalları, 1'i yan kol. Başka boy yok | Hırdavatçı |
 | Vida M2,5 × 6 | 6 | 4'ü kart, 2'si USB kapağı | Hırdavatçı |
-| Kablo bağı, 2,5 mm | 6 | 4'ü çubuklara, 2'si kablolara | Hırdavatçı |
+| Kablo bağı, 2,5 mm | 5 | 4'ü çubuklara, 1'i kablolara | Hırdavatçı |
 | USB-C veri kablosu | 1 | Sadece şarj eden kablo olmaz | |
 | 20 mm kayış | 1 | Askı kulpları için | Outdoor / terzi malzemesi |
 
@@ -49,7 +49,7 @@ Onaydan önce firmanın önizlemesinde:
 
 ## Kutuyu bas
 
-PETG ya da ASA, 0,2 mm katman, 4 duvar, %30 dolgu. Destek gövdede iki yere: yan duvardaki yuvarlak göbeğin altına ve pil odasının tavanına. Dosyalar tablaya konacak yönde kayıtlı.
+ASA (kapalı kasalı yazıcıyla) ya da PETG, 0,2 mm katman, 4 duvar, %30 dolgu. Destek gövdede iki yere: yan duvardaki yuvarlak göbeğin altına ve pil odasının tavanına. Dosyalar tablaya konacak yönde kayıtlı.
 
 | Dosya | Tabladaki yüz |
 | --- | --- |
@@ -60,30 +60,32 @@ PETG ya da ASA, 0,2 mm katman, 4 duvar, %30 dolgu. Destek gövdede iki yere: yan
 | `pil-mandali-2adet.stl`, `mandal-burcu-2adet.stl` | düz dış yüz; ikişer tane bas |
 | `tus-cubugu.stl` | geniş ucu aşağı |
 | `makara-*.stl` | dik |
+| `yardimci-ferrit-kalibi.stl`, `yardimci-sarma-mili.stl` | oldukları gibi; ekipte birer tane |
 
 ## Önce boş kutuyu kapat ve suya sok
 
-1. Mıknatısı yan kolun yuvasına yapıştır (hangi yüzü baktığı fark etmez). Kolu gövdedeki göbeğe geçir, yayı kolun yuvasına koy, kapakçığı M3 × 8 ile vidala. Kol YAYIN'da yandan itilince dönmemeli; ucundan dışarı çekince dönmeli.
-2. Kapağın içindeki halkanın ortasına ve pil odasının tavanının **üstüne** (kart tarafına, üç küçük deliğin üstüne) birer membran yapıştır, kenarlarına ince bir tur silikon çek. Ortalarına silikon değmesin.
-3. `mekanik/stl/on-film-sablonu.pdf` dosyasını %100 ölçekle yazdır, filmi ve bandı ona göre kes. Kapağın dışını alkolle sil, filmi bantla yapıştır, kenarlarına bastır.
+1. Mıknatısı yan kolun yuvasına yapıştır (hangi yüzü baktığı fark etmez). Kolu gövdedeki göbeğe geçir, yayı kolun yuvasına koy, kapakçığı M3 × 12 ile vidala. Kol YAYIN'da yandan itilince dönmemeli; ucundan dışarı çekince dönmeli.
+2. Kapağın içindeki halkanın ortasına ve pil odasının tavanının **üstüne** (kart tarafına, üç küçük deliğin üstüne) birer membran yapıştır, kenarlarına ince bir tur silikon çek. İkisinin de yeri halkayla belli. Ortalarına silikon değmesin.
+3. `mekanik/stl/on-film-sablonu.pdf` dosyasını %100 ölçekle yazdır, filmi ve bandı ona göre kes. Kapağın dışını alkolle sil, filmi dört köşedeki L çizgilerin içine yapıştır, kenarlarına bastır.
 4. Tuş çubuğunun geniş ucuna küçük bir bant parçası koy, kapağın içinden filme yapıştır. Kapağı çevirince düşmez.
 5. Pil yatağının iki kablosunu odanın içinden sağ duvardaki iki deliğe geçir, 15 cm bırak, dıştaki çanağı silikonla doldur, bir gece kurut. Yatağı köpük bantla odanın tavanına yapıştır.
-6. Ø 2 mm fitilleri gövdenin üst oluğuna ve USB yuvasının oluğuna, Ø 3 mm sünger fitili pil kapağının oluğuna yerleştir. Uçları dik kes, düz kenarda uç uca getir, birleşime bir damla silikon sür ve kurumasını bekle.
+6. Fitili üç parça kes: gövdenin üst oluğuna 426 mm, pil kapağının oluğuna 242 mm, USB yuvasının oluğuna 57 mm. Uçları dik kes, çekiştirmeden yerleştir. Gövdedekinin iki ucu sol kenardaki küçük çentiğin hizasında buluşsun; ötekilerde düz kenarda. Birleşime bir damla silikon sür ve kurumasını bekle.
 7. Mandalları burçlarıyla tak: burç mandalın içine, M3 × 12 burcun içine. Vida sıkılınca mandal serbest dönmeli. Kapağın ipini arka kulpa bağla.
-8. İçine ve pil odasına birer kâğıt peçete koy. Kapağı 8 adet M3 × 12, USB kapağını 2 adet M2,5 × 6 ile, pil kapağını mandallarla kapat. Vidaları çaprazdan sık, kapak gövdeye değince dur.
+8. İçine ve pil odasına birer kâğıt peçete koy. Kapağı 8 adet M3 × 12, USB kapağını 2 adet M2,5 × 6 ile, pil kapağını mandallarla kapat. Kapağın vidalarını üstünde yazan sırayla sık (1'den 8'e), kapak gövdeye değince dur.
 9. Üstüne ağırlık koyup 30 dakika suyun altında tut, kurula, aç. İki peçete de kuruysa tamam. Islaksa hangi köşeden ıslandığı sızdıran yeri gösterir.
 
 ## Sonra elektroniği tak
 
-1. İkinci ferrit çubuğu 50 mm ve 30 mm kes: eğe ile çepeçevre çiz, çizgiden bükerek kır.
+1. İkinci ferrit çubuğu kesme kalıbına koy, arkaya daya. "Y 50" yarığından eğeyle çepeçevre çiz, bükerek kır. Kalan parçayı "Z 30" yarığında aynı şekilde kes.
 2. Makaraları çubuklara geçir: X 100 mm'lik, Y 50 mm'lik, Z 30 mm'lik çubuğa.
-3. Teli tek kat, yan yana, hep aynı yönde sar: X 25, Y 62, Z 52 sarım. İki ucunda 15 cm bırak, sonunu bantla sabitle. Makara boydan boya dolunca sayı tutmuş demektir.
-4. X ve Y çubuklarını kutudaki yataklara koy, altlarından geçen kablo bağıyla sık. Z kare yuvasında dik durur, kapak üstten bastırır.
-5. Kartı 4 adet M2,5 × 6 vida ile tak.
-6. Tellerin ucunu 1 cm soy, ikiye katla, klemenslere vidala: X → J3, Y → J4, Z → J5. Hangi ucun hangi vidaya geldiği fark etmez.
-7. Pil yatağının kablosunu J2'ye vidala. Kırmızı + tarafına. Kablo kartın sağından, arka köşeden yukarı çıkar.
-8. Ekranı J6 soketine düz tak. Kartın yazısındaki sırayla ekranın bacak sırası aynı olmalı.
-9. Yazılımı yükle, sonra kapakları kapat.
+3. Teli önceden kes: X 1,3 m, Y 2,8 m, Z 2,4 m. Makarayı sarma miline tak, tek kat, yan yana, hep aynı yönde sar: X 25, Y 62, Z 52 sarım (sayı makarada yazıyor). İki ucunda 15 cm bırak, sonunu bantla sabitle. Makara boydan boya dolunca sayı tutmuş demektir.
+4. Kartı 4 adet M2,5 × 6 vida ile tak.
+5. Pil yatağının kablosunu PIL yazan klemense (J2) vidala. Kırmızı + tarafına. Kablo kartın sağından, arka köşeden yukarı çıkar.
+6. Anten tellerinin ucunu 1 cm soy, ikiye katla, kartta aynı harf yazan klemense vidala: X → J3, Y → J4, Z → J5. İki ucun yeri fark etmez. Antenler yerine girmeden yap, sonra klemensin önü daralır.
+7. Antenleri üstten yerlerine bırak: Y tabana, X sağdaki iki konsola, Z dört köşeli yuvaya. Zorlama; girmiyorsa yanlış yerdedir. X ve Y'yi ikişer kablo bağıyla sık (bağ çubuğun altındaki köprünün altından geçer). Fazla teli toplayıp kısalt.
+8. Z çubuğunun üstüne bir parça köpük bant yapıştır; kapak onu yerinde tutar.
+9. Ekranı OLED yazan sokete (J6) düz tak. Kartın yazısındaki sırayla ekranın bacak sırası aynı olmalı.
+10. Yazılımı yükle. Açılış ekranında X, Y ve Z'nin üçü de OK olmalı; biri `--` ise o antenin telini kontrol et. Sonra kapağı kapat.
 
 Resimli hali: `elektronik/sema/baglanti-semasi.pdf`, 1. sayfa.
 

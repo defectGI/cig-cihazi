@@ -2,18 +2,24 @@
 
 1) parçalar geçerli katı mı         3) yan kol: üç konum, kilit, dönüş yokuşu
 2) birbirine giriyor mu             4) pil kapağının mandalları
-                                    5) kapalı kutuya, bir de pil kapağı açıkken su giriyor mu (geometrik, contanın gerçek ezilmesi hesapta yok)
+5) kapalı kutuya, bir de pil kapağı açıkken su giriyor mu (geometrik, contanın gerçek ezilmesi hesapta yok)
+6) antenler birbirine ve metale yeterince uzak mı (elektronik/simulasyon/yakinlik.py)
+7) montaj: her şey üstten düz inip yerine oturuyor mu, yanlış parça yanlış yere girebiliyor mu, tek boy vida her deliğe uyuyor mu
 """
 
 import itertools
 import math
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
 import trimesh
 from scipy import ndimage
 
+sys.path.insert(0, str(Path(__file__).parents[1] / "elektronik" / "simulasyon"))
+import kutu
+import yakinlik
 from kutu import *
 
 hata = []
@@ -29,10 +35,6 @@ def bak(kosul, mesaj):
         hata.append(mesaj)
 
 
-# Kart modeli köşeleri düz bir kutu; gerçek kartın köşesi 2 mm yuvarlak olduğu için bu 0.23 mm3 gerçek değil.
-KABUL = {("govde", "pcb"): 0.3}
-
-
 def kati():
     print("1) katılar")
     for ad, p in PARCA.items():
@@ -43,7 +45,7 @@ def cakisma():
     print("2) çakışma")
     hepsi = {**PARCA, **{k: v for k, v in D.items() if k != "sargi"}}
     bulunan = {(a, b): hacim(hepsi[a].intersect(hepsi[b])) for a, b in itertools.combinations(hepsi, 2)}
-    kotu = {k: round(v, 2) for k, v in bulunan.items() if v > KABUL.get(k, 0.01)}
+    kotu = {k: round(v, 2) for k, v in bulunan.items() if v > 0.01}
     bak(not kotu, f"{len(bulunan)} çift denendi" + (f", çakışan: {kotu}" if kotu else ", çakışan yok"))
 
 
@@ -88,7 +90,7 @@ def mandallar():
 
 
 # ---- su testi: kapalı kutuyu 0.4 mm'lik küplere böl, köşeden su doldur, içeri ulaşıyor mu bak
-ADIM, ALT, UST = 0.4, (-18, -14, -14), (94, 142, 46)
+ADIM, ALT, UST = 0.4, (-18, -14, -14), (94, 146, 46)
 
 
 def su_girer_mi(parcalar, noktalar):
@@ -124,7 +126,7 @@ def su():
     fitil = {
         "kapak fitili": halka(KO, IW - KO, KO, IL - KO, 5.2, FG, IH - FD - 0.01, IH + 0.02),
         "pil fitili": halka(PK[0], PK[1], PK[2], PK[3], 3.0, PFG, PU - PFD - 0.01, -T + 0.02),
-        "USB fitili": yhalka(ux, uz - 0.2, 18.0, 12.4, 4.5, FG, YY0 - 0.02, YY0 + FD + 0.01),
+        "USB fitili": yhalka(ux, uz - 0.2, *UH, FG, YY0 - 0.02, YY0 + FD + 0.01),
     }
     takili = {
         "gövde": govde,
@@ -133,11 +135,11 @@ def su():
         "USB kapağı": usbk,
         "film": box(FX0, FX1, FY0, FY1, IH + KT - 0.01, IH + KT + 0.6),
         "kapak membranı": cyl(VX, VY, IH - 0.6, IH + 0.01, 12.9),
-        "oda membranı": cyl(WX, WY, BT + 1.59, BT + 2.2, 12.5),
+        "oda membranı": cyl(WX, WY, BT + OD - 0.01, BT + OD + 0.6, 12.5),
         "kablo silikonu": xc(BX1 - 0.2, BX1 + 5.0, KBY, KBZ, 8.8),
         **fitil,
     }
-    ic = [(40, 75, 34), (75, 60, 30), (30, 30, 25), (50, 112, 20), (31, 3, 24.3)]  # elektroniğin olduğu yer
+    ic = [(40, 70, 34), (66, 60, 33), (30, 30, 25), (50, 118, 20), (31, 3, 24.3)]  # elektroniğin olduğu yer
     oda = [(30, 30, 10), (5, 12, 15)]
     siz = lambda eksik, nokta: su_girer_mi([v for k, v in takili.items() if k not in eksik], nokta)
     bak(not any(siz((), ic + oda)), "her şey kapalı: içerisi de pil odası da kuru")
@@ -149,11 +151,68 @@ def su():
         bak(all(siz((eksik, "pil kapağı"), ic[:2])), f"{eksik} yoksa pil kapağı açıkken sızıyor (testin kendisi çalışıyor)")
 
 
+def anten():
+    print("6) antenlerin birbirine ve metale uzaklığı")
+    L, R, A = yakinlik.coz(*yakinlik.kutudan(kutu))
+    k, q = yakinlik.ozet(L, R)
+    bak(max(abs(v) for v in k.values()) < 0.006, "kuplaj " + "  ".join(f"{a[0]}-{a[1]} {v:+.4f}" for a, v in k.items()) + "  (sınır 0,006)")
+    bak(min(q) > 80, "metalin yaptığı kaybın izin verdiği Q: " + ", ".join(f"{x:.0f}" for x in q) + "  (sınır 80)")
+    v = yakinlik.gelen(L, R, A)
+    ana = (1, 0, 2)  # X anteni y yönünü, Y anteni x yönünü, Z anteni z yönünü dinler
+    oran = [v[i][ana[i]] / max(v[i][j] for j in range(3) if j != ana[i]) for i in range(3)]
+    bak(min(oran) > 3, "her anten kendi yönünü ötekilerden en az " + f"{min(oran):.1f} kat güçlü duyuyor  (sınır 3)")
+
+
+def montaj():
+    print("7) montaj")
+    grup = {
+        "X anteni": ("ferritX", "makaraX"),
+        "Y anteni": ("ferritY", "makaraY"),
+        "Z anteni": ("ferritZ", "makaraZ"),
+        "kart": ("pcb", "klemens", "usb", "anahtar", "buzzer", "bacaklar"),
+    }
+    hepsi = {**PARCA, **D}
+    for ad, l in grup.items():
+        v = max(hacim(hepsi[p].translate((0, 0, z)).intersect(govde)) for p in l for z in (0.3, 1, 2, 3, 5, 8, 12, 16, 20, 26, 32, 38))
+        bak(v < 0.01, f"{ad}: üstten düz inip yerine oturuyor")
+    tas = lambda p, a, b: p.translate(tuple(q - w for q, w in zip(b, a)))
+    x, y, z = (XC, XM, XZ), (YM, YY, YZ), (ZX, ZY, ZZ + 15)
+    cevir = lambda p, m: p.rotate(m, (m[0], m[1], m[2] + 1), 90)
+    girmez = {
+        "100 mm çubuk Y'nin yerine": tas(cevir(D["ferritX"], x), x, y),
+        "Y makarası X'in yerine": tas(cevir(MY, y), y, x),
+        "Z makarası Y'nin yerine": tas(MZ.rotate(z, (z[0], z[1] + 1, z[2]), 90), z, y),
+        "Y anteni Z'nin yerine (kapak kapanmaz)": tas(D["ferritY"].rotate(y, (y[0], y[1] + 1, y[2]), 90), y, (ZX, ZY, ZZ + 25)),
+    }
+    for ad, p in girmez.items():
+        v = hacim(p.intersect(govde)) + hacim(p.intersect(kapak))
+        bak(v > 5, f"{ad} girmiyor ({v:.0f} mm3 çakışıyor)")
+    # delik düzeni çevrilince ya da ters yüz edilince tutmamalı
+    c = (PCBW / 2, PCBL / 2)
+    delik = list(KART["delikler"].values())
+
+    def kacma(donus, n):  # çevrilmiş düzende, bir vidanın en yakın deliğe uzaklığının en büyüğü
+        return max(min(math.dist(donus(p), q) for q in n) for p in n)
+
+    v = min(
+        kacma(f, delik) for f in (lambda p: (2 * c[0] - p[0], 2 * c[1] - p[1]), lambda p: (2 * c[0] - p[0], p[1]), lambda p: (p[0], 2 * c[1] - p[1]))
+    )
+    bak(v > 3, f"kart ters ya da baş aşağı takılamıyor (delikler {v:.0f} mm kaçıyor)")
+    v = kacma(lambda p: (IW - p[0], IL - p[1]), KV)
+    bak(v > 3, f"kapak ters takılamıyor (vidalar {v:.0f} mm kaçıyor)")
+    # tek boy: M3x12 her yerde.  (baş yüzeyinden deliğin dibine kalan yol)
+    for ad, yol in (("kapak", KT - 1.2 + 11.5), ("mandal", -T - (MB + 3.2) + 5.2 + T), ("yan kol", 1.2 + (DX - 0.4) - GU)):
+        bak(yol >= 12.2, f"M3 x 12 {ad} deliğinin dibine dayanmıyor ({yol:.1f} mm)")
+        bak(yol <= 16, f"M3 x 12 {ad} deliğinde yeterince diş tutuyor")
+
+
 if __name__ == "__main__":
     kati()
     cakisma()
     kol()
     mandallar()
     su()
+    anten()
+    montaj()
     print(f"\n{len(hata)} hata" if hata else "\nTAMAM")
     sys.exit(1 if hata else 0)

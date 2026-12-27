@@ -26,6 +26,8 @@ BASKI = {
     "makara-X-25sarim": mx,
     "makara-Y-62sarim": my,
     "makara-Z-52sarim": mz,
+    "yardimci-ferrit-kalibi": YARDIMCI["yardimci-ferrit-kalibi"],
+    "yardimci-sarma-mili": YARDIMCI["yardimci-sarma-mili"],
 }
 TURUNCU, KOYU = (0.93, 0.42, 0.13), (0.22, 0.25, 0.29)
 RENK = {
@@ -60,7 +62,7 @@ if __name__ == "__main__":
         m = trimesh.load(dosya)
         assert m.is_watertight, f"{ad}.stl kapalı değil"
         b = " x ".join(f"{v:.1f}" for v in m.extents)
-        print(f"{ad:18s} {b:24s} mm   {m.volume / 1000:5.1f} cm3   PETG en çok {m.volume / 1000 * 1.27:.0f} g")
+        print(f"{ad:18s} {b:24s} mm   {m.volume / 1000:5.1f} cm3   ASA {m.volume / 1000 * 1.07:.0f} g, PETG {m.volume / 1000 * 1.27:.0f} g")
     a = cq.Assembly(name="cig-cihazi")
     for ad, s in {**PARCA, **D}.items():
         a.add(s, name=ad, color=cq.Color(*RENK.get(ad, TURUNCU)))

@@ -49,8 +49,8 @@ Kendiliğinden geçmeyen, elle bakılacak yükseklikler:
 | | mm | Kutuda |
 | --- | --- | --- |
 | Kart üstünde serbest yükseklik | 15,4 | `IH − PT` |
-| Kart altında serbest yükseklik (pil odasının tavanına) | 1,8 | `PZ − BT − 1,6` |
-| En yüksek parça (klemens) | 14,1 | `D["klemens"]` |
+| Kart altında serbest yükseklik (pil odasının tavanına) | 2,2 | `PZ − BT − OD` |
+| En yüksek parça (klemens) | 14,1 | `D["klemens"]`; kapağın kirişleri 7,2 mm iner ve klemenslerin arasından geçer (`KIRIS`) |
 | Ekran camının üstü, kart üstünden | 13,9 | `D["ekran"]` |
 | Tuşun üstü, kart üstünden | 1,5 | `CB` |
 | Sensörün ortası, kart üstünden | 0,6 | `DZ` |
@@ -60,7 +60,8 @@ Kendiliğinden geçmeyen, elle bakılacak yükseklikler:
 | Sayı | Şu an | Dokunulacak yerler |
 | --- | --- | --- |
 | Sarım sayısı ya da tel çapı | X 25, Y 62, Z 52; 0,5 mm | `kutu.py` `SAR` ve dosya adları · `anten.py` · `ayarlar.h` `NAMU_X`, `KAL_*` · belge 8 |
-| Ferrit çubuk | 10 × 100 / 50 / 30 mm | `kutu.py` yataklar · `anten.py` · `ayarlar.h` · ayar kondansatörleri (belge 3) |
+| Antenlerin yeri | Y, X'in ortasında; Z, Y'nin ortasında | `kutu.py` `XC…ZZ` · sonra `make -C mekanik denetle` (bölüm 6) |
+| Ferrit çubuk | 10 × 100 / 50 / 30 mm | `kutu.py` yataklar, kesme kalıbı · `yakinlik.py` · `anten.py` · `ayarlar.h` · ayar kondansatörleri (belge 3) |
 | Ayar kondansatörü | şemada | `ayarlar.h` `CX_TABAN`, `CX_BIT`, `X/Y/Z_KOD` · `anten.py` |
 | Yükselteç kazancı | 2k2 / 220 / 100 | `ayarlar.h` `KAZANC_LO`, `KAZANC_HI` · `alici.py` |
 | Yayın izleme bölücüsü | 10p / 100p | `anten_ayari.h` `MON_ORAN` · `verici.py` |

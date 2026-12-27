@@ -1,6 +1,6 @@
 # 9. Test raporu
 
-Kart 2, yazılım 0.2.0, kutu 2. Tarih: 2026-12-27.
+Kart 2, yazılım 0.2.0, kutu 3. Tarih: 2026-12-27.
 
 **Hepsi bilgisayarda.** Gerçek ölçüm yok. Ölçüm geldikçe ilgili satırın yanına yazılır, simülasyon değeri silinmez: ikisinin farkı modelin ne kadar doğru olduğunu gösterir.
 
@@ -106,7 +106,26 @@ En büyük ayarda bile 2,23 µA/m sınırının altında. Q = 80 varsayıldı; g
 | Su, **pil kapağı açık** | pil odası doluyor, elektronik kuru |
 | Film, USB kapağı, kapak ya da oda membranı, kablo silikonu eksikken | sızıyor, yani test sızıntıyı yakalıyor |
 
-Su testi geometrik (0,4 mm küpler). Contanın gerçekten ezilmesi, baskının gözenekleri ve mandalın dayanımı hesapta yok.
+| Antenlerin birbirine bağı (sınır 0,006) | X–Y 0,000, X–Z 0,001, Y–Z 0,001 |
+| Kart, X, Y, Z antenleri | üstten düz inip yerine oturuyor |
+| Yanlış takma: X çubuğu Y'ye, Y ya da Z makarası başka yere, kart ve kapak ters | hiçbiri girmiyor |
+| M3 × 12, üç ayrı yerde | deliğin dibine dayanmıyor |
+
+Su testi geometrik (0,4 mm küpler). Contanın gerçekten ezilmesi, baskının gözenekleri ve mandalın dayanımı hesapta yok. Antenlerin bağı hesap, ±%20.
+
+## Dayanım (`make -C mekanik dayanim`, sonlu elemanlar)
+
+Aynı yük, aynı malzeme (E = 2000 MPa), Ø 28–40 mm'ye yayılmış 300 N. Gerilme, en zorlanan 20 mm³'te.
+
+| | Kutu 2 | Kutu 3 |
+| --- | --- | --- |
+| Kapağın ortası | 1,76 mm, 15 MPa | 1,09 mm, 25 MPa |
+| Kapak, 1 m su | 0,17 mm | 0,15 mm |
+| Gövde yanlardan (önde / arkada) | 1,17 / 0,90 mm, 29 / 25 MPa | 1,27 / 1,30 mm, 30 / 28 MPa |
+| Tabanın önü | 1,72 mm, 25 MPa | 2,05 mm, 30 MPa |
+| Önden | 0,18 mm, 16 MPa | 0,18 mm, 17 MPa |
+
+Basılmış ASA ve PETG katman boyunca kabaca 40 MPa'ya dayanır, katmanlar arasında daha az. Düşme ve soğuk hesapta yok.
 
 ## Denenmeyenler
 

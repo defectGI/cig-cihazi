@@ -10,11 +10,11 @@
 | --- | --- | --- |
 | Kart | 2 | Çizildi, üretim dosyaları hazır. Sipariş verilmedi |
 | Yazılım | 0.2.0 | Derleniyor, bilgisayardaki testlerden geçiyor. Çipte hiç çalışmadı |
-| Kutu | 2 | Modellendi, baskı dosyaları hazır. Basılmadı |
+| Kutu | 3 | Modellendi, baskı dosyaları hazır. Basılmadı |
 
 **Hiçbir parçası henüz fiziksel olarak yapılmadı.** Buradaki bütün sonuçlar hesap ve simülasyon. Sıradaki iş: kartı sipariş etmek, gelince [devreye alma](belgeler/7-devreye-alma.md) adımlarını yürütmek.
 
-Bu üç sürüm birbiriyle uyumlu. Pil ömrü için kart 2 ile yazılım 0.2.0 birlikte gerekir.
+Bu üç sürüm birbiriyle uyumlu. Pil ömrü için kart 2 ile yazılım 0.2.0 birlikte gerekir. Antenler kutu 2'nin yerleşimiyle birbirini bozuyordu; kutu 3'ten eskisini basma ([K26](belgeler/kararlar.md)).
 
 ## Nereden başlamalı
 
@@ -24,7 +24,7 @@ Bu üç sürüm birbiriyle uyumlu. Pil ömrü için kart 2 ile yazılım 0.2.0 b
 | Elektronikçi | [Elektronik](belgeler/3-elektronik.md) | `elektronik/kicad/cig-cihazi.kicad_pro` |
 | Gömülü yazılımcı | [Yazılım](belgeler/4-yazilim.md) | `yazilim/src/main.c` |
 | 3B tasarım / baskı | [Mekanik](belgeler/5-mekanik.md) | `mekanik/kutu.py` |
-| Cihazı toplayan | [Üretim ve montaj](belgeler/8-uretim-ve-montaj.md) | [Bağlantı şeması](elektronik/sema/baglanti-semasi.pdf) |
+| Cihazı toplayan | [Resimli montaj rehberi](belgeler/montaj-rehberi.pdf) | [Üretim ve montaj](belgeler/8-uretim-ve-montaj.md), [Bağlantı şeması](elektronik/sema/baglanti-semasi.pdf) |
 
 ## Klasörler
 
@@ -34,7 +34,7 @@ elektronik/
   kicad/             ASIL KAYNAK: şema ve kart (KiCad 7)
   uretim/            fabrikaya giden dosyalar, şema PDF'i, yerleşim çizimi   (üretilir, elle değiştirme)
   sema/              montaj için resimli bağlantı şeması
-  simulasyon/        anten, verici, alıcı, güç ve mıknatıs hesapları
+  simulasyon/        anten, antenlerin birbirine etkisi, verici, alıcı, güç ve mıknatıs hesapları
   araclar/           denetim ve üretim betikleri
   ilk-uretec/        kart sürüm 2'yi çizen betikler (arşiv)
 yazilim/

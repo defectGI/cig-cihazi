@@ -8,11 +8,11 @@
 | 2 | 1 | Elektronik | Kartı ikinci bir göz incelesin: anten yolları, AVCC bölgesi, U9'un yolu | not düşüldü |
 | 3 | 1 | Elektronik | BZ1 (MLT-8530) bacak ölçüsünü veri sayfasıyla karşılaştır; kartta CUI CMT-8504 ayak izi var | uyuyor ya da ayak izi değişti |
 | 4 | 1 | Elektronik | Üç dosyayı SpiFab'ın teklif ekranına yükle, yüzey kaplamayı seç (öneri ENIG) ([ureticiler.md](ureticiler.md)) | sipariş verildi |
-| 5 | 1 | Mekanik | Kutuyu bir kere bas: boş su testi, eldivenle pil kapağı, kolun kilidi | iki peçete kuru, ikisi de eldivenle açılıyor |
+| 5 | 1 | Mekanik | Kutuyu bir kere bas: boş su testi, eldivenle pil kapağı, kolun kilidi, antenler yerine oturuyor mu; tart | iki peçete kuru, ikisi de eldivenle açılıyor |
 | 6 | 2 | Hepsi | [Devreye alma](7-devreye-alma.md) adımları | tablo dolu |
 | 7 | 2 | Yazılım | `dsp_pencere()` süresini ölç; 16 ms'yi geçerse frekans taramasını daralt | < 10 ms |
 | 8 | 2 | Elektronik | Kapalı BSS138'lerin savak gerilimi, yayında | < 45 V |
-| 9 | 2 | Elektronik | Gerçek çubuklarda L ve Q ölç, `anten.py` ve `ayarlar.h` tahminlerini düzelt | K kodları ortalarda |
+| 9 | 2 | Elektronik | Gerçek çubuklarda, **kutunun içinde piller takılıyken** L ve Q ölç; `anten.py`, `yakinlik.py` ve `ayarlar.h` tahminlerini düzelt. İkinci bir işaret üreteciyle bir antene sinyal verip ötekinde ne çıktığına bak | K kodları ortalarda, komşu antende en çok %30 |
 | 10 | 2 | Hepsi | Ticari bir cihazla iki yönlü deneme | 10 m'de iki yön de çalışıyor |
 | 11 | 2 | Elektronik | Yayın, arama ve OFF akımını ölç, `guc.py` tahminlerini düzelt; −20 °C'de 72 saat dene | belge 3'teki tabloda ölçülen değer |
 | 12 | 2 | Mekanik | Buzzer film altından yeterince duyuluyor mu | duyuluyor ya da delik/film değişti |

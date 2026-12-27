@@ -17,6 +17,6 @@ konum:
 sema:
 	cd sema && python3 baglanti.py && python3 sema.py && pdfunite 1.pdf 2.pdf 3.pdf 4.pdf baglanti-semasi.pdf && rm -f 1.pdf 2.pdf 3.pdf 4.pdf
 simulasyon:
-	cd simulasyon && for f in anten kalibrasyon_tahmini verici guc alici miknatis; do echo "== $$f"; python3 $$f.py || exit 1; done
+	cd simulasyon && for f in anten kalibrasyon_tahmini verici guc alici miknatis yakinlik; do echo "== $$f"; python3 $$f.py || exit 1; done
 bicimle:
 	black -l 160 araclar simulasyon sema ilk-uretec

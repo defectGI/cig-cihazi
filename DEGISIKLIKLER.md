@@ -2,6 +2,17 @@
 
 Üç parça ayrı ayrı numaralanır. Kart ve kutu: tam sayı (üretime giden her yeni çizim bir artar). Yazılım: `büyük.küçük.düzeltme`; ilk gerçek kartta çalışana kadar 0.x kalır, numara `yazilim/include/ayarlar.h` içindeki `SURUM`.
 
+## 2026-12-27, ikinci tur
+
+**Kutu 3** (basılmadı). Kart ve yazılım değişmedi.
+- **Antenlerin yeri değişti.** Kutu 2'de Y anteni X'in ucunda duruyordu; ikisi birbirine 0,10 bağlıydı ve ayarlanınca birbirini bozuyordu (hesap: X girişi kendi yönündeki sinyalin üçte birini alıyor, üstüne Y'ninki karışıyordu). Şimdi Y, X'in tam ortasında; bağ 0,002'nin altında. X pillerden yukarı ve öne alındı.
+- **Hafifledi:** plastik 191 g'dan (PETG) 136 g'a (ASA). Cihaz pille yaklaşık 370 g'dan 315 g'a. Duvar 2,0 mm, alt ön ve sağ kenar kesik, kapaklar kirişli.
+- Dayanım (hesap): kapak aynı yükte %40 daha az esniyor ama kirişlerin dibinde gerilme 15'ten 25 MPa'a çıktı; gövdede en çok %20 arttı. Hepsi malzemenin sınırının altında ([test raporu](belgeler/9-test-raporu.md)).
+- **Tek tip vida ve fitil:** bütün M3'ler 12 mm, üç kapakta da Ø 3 mm sünger fitil. İçi dolu Ø 2 mm fitil vidaların arasında kapağın kenarını 0,28 mm kaldırıyordu (ezilmesi 0,4 mm).
+- **Yanlış takılamaz:** her anten ve makara sadece kendi yerine oturur; harfler makarada, tabanda ve kartta aynı. Vida sırası kapakta yazar, filmin köşeleri çizili, membranların yeri halkalı.
+- Yeni yardımcılar: ferrit kesme kalıbı, sarma mili. Yeni belge: resimli montaj rehberi.
+- Denetime iki bölüm eklendi: antenlerin uzaklığı ve montaj.
+
 ## 2026-12-27
 
 **Kart 2** (sipariş verilmedi)

@@ -95,6 +95,22 @@ Yerleşim kuralları: anten girişleri işlemciden uzak kenarda; yükselteçler 
 
 Odada açılıp soğuğa çıkan cihazda antenin ayarı biraz kayar. Yayın ayarı yarım saatte bir, arama ayarı ARA'ya her geçişte yenilenir.
 
+## Antenler birbirini ve metali nasıl etkiliyor
+
+Üç anten de 457 kHz'e ayarlı. Yan yana duran ayarlı iki devre birbirine enerji geçirir; aradaki bağ `k`, antenin Q'suyla çarpılınca 0,5'i geçerse ikisinin de ayarı bozulur ve yön bilgisi karışır. `simulasyon/yakinlik.py` bunu ve metalin yaptığı kaybı kutudaki gerçek yerlerden hesaplar.
+
+| | Kutu 2 | Kutu 3 |
+| --- | --- | --- |
+| X–Y bağı | 0,103 | 0,000 |
+| X–Z, Y–Z bağı | 0,005 / 0,001 | 0,001 / 0,001 |
+| X girişi: kendi yönü / yandan karışan | 4,0 / 5,5 µV | 13,2 / 0,5 µV |
+| Metalin izin verdiği Q (X, Y, Z) | 68, 2570, 1190 | 91, 180, 3740 |
+
+- **Kural:** Y, X'in tam ortasının hizasında; Z, Y'nin tam ortasının hizasında. Simetri yüzünden etkiler birbirini götürür. X 1 mm kayarsa bağ 0,005 olur, hâlâ sınırın altında.
+- X'in Q'sunu en çok pil kovanları düşürüyor, sonra buzzer ile J3. Pilin yanına bakır folyo yapıştırmak denendi (hesapta), işe yaramıyor.
+- Alıcı simülasyonu Q = 60 varsayıyor. Çubuğun kendi Q'su 80 ise X'te toplam 43 çıkar, 180 ise 60. Menzil Q'ya zayıf bağlı (1/6 kuvveti): 43'te 35 m yerine yaklaşık 33 m. Gerçek değer ölçülecek ([açık iş 9](acik-isler.md)).
+- **İnce çubuk:** 8 mm'lik çubuklar 25 g hafifletir, sinyali antene göre %3–8 azaltır (menzilde %1–3). Alınmadı; istenirse `kutu.py`de yatak ve makara çapı, `anten.py`de `CAP` değişir.
+
 ## Çalışma düzeni
 
 - Devreyi değiştir: KiCad'de şemayı düzenle → "Update PCB from Schematic" → yerleştir, yolla → `make -C elektronik denetle`.

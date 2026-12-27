@@ -44,6 +44,8 @@ Sınırlar ETSI EN 300 718-1 V2.2.1 (2021-06) belgesinden. Bunlar tasarım hedef
 | U3 | Kutu su geçirmeyecek | Conta, film, membran, deliksiz yan kol | S (geometrik), Ö |
 | U4 | Pil sahada bulunabilsin | 3 × AA | T |
 | U6 | Pil dağda, eldivenle, aletsiz değişsin; o sırada karta su girmesin | Pil odası, iki mandal | S (geometrik), Ö |
+| U7 | Taşınacak kadar hafif olsun; menzil, pil ömrü, su geçirmezlik ve eldivenle kullanım pahasına değil | Kutu 3: ASA ile yaklaşık 315 g (`mekanik/agirlik.py`) | S, Ö |
+| U8 | Toplayan kişi parçayı yanlış yere takamasın | Denetimin 7. bölümü, [montaj rehberi](montaj-rehberi.pdf) | S (geometrik), Ö |
 | U5 | Yazılım ek donanım olmadan yüklensin | USB-C, çipin kendi DFU modu | T |
 
 ## Kapsam dışı bırakılanlar

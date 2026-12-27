@@ -35,9 +35,10 @@ def actor(s, color, op=1.0):
     return a
 
 
-def cek(acts, fn, pos, foc, up=(0, 0, 1), w=1300, h=900, scale=75, persp=True):
+def cek(acts, fn, pos, foc, up=(0, 0, 1), w=1300, h=900, scale=75, persp=True, zemin=(0.96, 0.97, 0.98)):
+    """fn: ad (belgeler/gorseller/kutu-<ad>) ya da tam yol"""
     r = vtk.vtkRenderer()
-    r.SetBackground(0.96, 0.97, 0.98)
+    r.SetBackground(*zemin)
     [r.AddActor(a) for a in acts]
     W = vtk.vtkRenderWindow()
     W.SetOffScreenRendering(1)
@@ -61,7 +62,7 @@ def cek(acts, fn, pos, foc, up=(0, 0, 1), w=1300, h=900, scale=75, persp=True):
     i.SetInput(W)
     i.Update()
     q = vtk.vtkPNGWriter()
-    q.SetFileName(str(CIKTI / f"kutu-{fn}"))
+    q.SetFileName(str(fn if isinstance(fn, Path) else CIKTI / f"kutu-{fn}"))
     q.SetInputConnection(i.GetOutputPort())
     q.Write()
 
@@ -139,10 +140,13 @@ if __name__ == "__main__":
     acik = lambda n: P[f"mandal{n}"].rotate((*LV[n - 1], 0), (*LV[n - 1], 1), 90)
     kapak_acik = P["pil-kapagi"].rotate((0, 5.0, 0), (1, 5.0, 0), -115).translate((0, -14, -6))
     pil3 = [
-        cyl(0, 0, 0, 49.5, 14.3).union(cyl(0, 0, 49.5, 50.5, 5.4)).rotate((0, 0, 0), (0, 1, 0), 90).translate((7.4, 18.6 + 15.2 * i, 8.0))
+        cyl(0, 0, 0, 49.5, 14.3)
+        .union(cyl(0, 0, 49.5, 50.5, 5.4))
+        .rotate((0, 0, 0), (0, 1, 0), 90)
+        .translate(((BX0 + BX1) / 2 - 25.2, 18.6 + 15.2 * i, 8.0))
         for i in range(3)
     ]
-    yatak_ = D["pil"].cut(box(5.5, 59.7, BY1 - 46.6, BY1 - 1.8, -1, 15.4))
+    yatak_ = D["pil"].cut(box((BX0 + BX1) / 2 - 27.1, (BX0 + BX1) / 2 + 27.1, BY1 - 46.6, BY1 - 1.8, -1, 15.4))
     cek(
         [
             actor(P["govde"], GR),
