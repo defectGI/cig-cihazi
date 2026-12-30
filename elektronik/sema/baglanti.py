@@ -197,7 +197,7 @@ T(ux, uy - 3.2, "USB-C: yazılım yükleme (kartı besler, pil şarj etmez)", 8.
 T(
     82.5,
     5.6,
-    "Vidalanacak toplam 8 kablo ucu var: pil (2) + üç anten (2 + 2 + 2). Lehim yok.   Anten uçlarının hangi vidaya geldiği önemli değil; ters olursa kalibrasyon düzeltir.",
+    "Vidalanacak toplam 8 kablo ucu var: pil (2) + üç anten (2 + 2 + 2). Lehim yok.   Anten uçlarının hangi vidaya geldiği önemli değil; cihaz yönünü ilk aramada kendi öğrenir.",
     9.5,
 )
 T(82.5, 2.6, "Tek önemli yön pilde: KIRMIZI = +", 9.5, color="#b3181c", fontweight="bold")

@@ -1,0 +1,11 @@
+Saskin arayan: 40 sahne, 1 gomulu, 10 dakika. Sure = arama ekranindan sonda isabetine kadar.
+  egitimli          bulan %100 | 5 dk icinde %95 | ortanca 104 sn | bosa sonda 0.17 | ok ters %13 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 0 | hayalet cihaz % 0 | ince ekrani goren %100
+  acemi             bulan % 95 | 5 dk icinde %70 | ortanca 142 sn | bosa sonda 0.57 | ok ters %14 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 0 | hayalet cihaz % 0 | ince ekrani goren %97
+  panikle kosan     bulan % 47 | 5 dk icinde %10 | ortanca 450 sn | bosa sonda 1.48 | ok ters %22 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 1 | hayalet cihaz % 1 | ince ekrani goren %97
+  ekrana az bakan   bulan % 55 | 5 dk icinde %20 | ortanca 446 sn | bosa sonda 0.97 | ok ters %17 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 0 | hayalet cihaz % 0 | ince ekrani goren %95
+  cihazi egen       bulan % 92 | 5 dk icinde %72 | ortanca 165 sn | bosa sonda 0.65 | ok ters %20 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 0 | hayalet cihaz % 0 | ince ekrani goren %97
+  tusa basan        bulan % 87 | 5 dk icinde %67 | ortanca 216 sn | bosa sonda 0.72 | ok ters %18 | kurbani yanlislikla isaretleyen %27 | yanlis ekranda %13 | hayalet cihaz % 0 | ince ekrani goren %97
+  donup kalan       bulan % 80 | 5 dk icinde %45 | ortanca 255 sn | bosa sonda 0.75 | ok ters %20 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 2 | hayalet cihaz % 0 | ince ekrani goren %97
+  saga sola kosan   bulan % 70 | 5 dk icinde %42 | ortanca 234 sn | bosa sonda 0.55 | ok ters %17 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 0 | hayalet cihaz % 0 | ince ekrani goren %92
+  arkadasi yayinda  bulan % 87 | 5 dk icinde %65 | ortanca 236 sn | bosa sonda 0.78 | ok ters %40 | kurbani yanlislikla isaretleyen % 0 | yanlis ekranda % 1 | hayalet cihaz % 0 | ince ekrani goren %97
+  hepsi birden      bulan % 40 | 5 dk icinde %10 | ortanca 338 sn | bosa sonda 0.53 | ok ters %29 | kurbani yanlislikla isaretleyen %17 | yanlis ekranda % 9 | hayalet cihaz % 0 | ince ekrani goren %95

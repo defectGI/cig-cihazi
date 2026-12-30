@@ -1,0 +1,269 @@
+acilis: pil takıldı, kol YAYIN'da
+   tamam  açılış testi ekranda: antenler ve sensör OK
+   tamam  ekranda YAYIN TAMAM
+   tamam  pil takıldıktan 2.5 s sonra ilk darbe
+   tamam  ilk darbeden sonra 3 onay bipi
+   tamam  ilk darbeden itibaren: 13 darbe, aralık 0.998-0.999 s, uzunluk 99 ms, +30 Hz, 10 m'de 1.41-1.51 µA/m
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  yığında hiç kullanılmamış yer: 4112 bayt
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+yayin: rastgele üretilmiş cihazların yayını
+   tamam  güç ayarlanırken antende en çok 16.4 V görüldü: kapalı anahtarlarda 33 V (sınır 50)
+   tamam  rastgele üretilmiş 16 cihazın 16'i standarda uygun yayın yaptı: 10 m'de 1.33-1.58 µA/m (izin 0.50-2.23), en çok 65 Hz kayık (izin 80), en geç 2.5 s'de
+   tamam  senaryodaki 16 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+bul: rastgele üretilmiş cihazlarla arama, 5-25 m
+   tamam   5 m: 6/6 cihaz buldu, en geç 1.8 s'de, mesafe hatası ortalama %1, ok hatası en çok 7°
+   tamam  10 m: 6/6 cihaz buldu, en geç 1.8 s'de, mesafe hatası ortalama %3, ok hatası en çok 5°
+   tamam  15 m: 6/6 cihaz buldu, en geç 1.8 s'de, mesafe hatası ortalama %1, ok hatası en çok 4°
+   tamam  20 m: 6/6 cihaz buldu, en geç 4.8 s'de, mesafe hatası ortalama %2, ok hatası en çok 8°
+   tamam  25 m: 6/6 cihaz buldu, en geç 3.7 s'de, mesafe hatası ortalama %3, ok hatası en çok 10°
+   tamam  senaryodaki 30 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+yuru: oku izleyerek yürüyüş
+   tamam  20-28 m öteden, ne yana bakarsa baksın, oku izleyerek: 10/10 kişi 2 metre yakınına vardı, ortalama 44 s, en uzunu 85 s
+   tamam  senaryodaki 10 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+iki: iki tam cihaz birbirini buluyor
+   tamam  iki sanal cihaz: 17 m'de ekranda 19.0 m (alana göre 19.7)
+   tamam  biri öbürünü oku izleyerek 28 s'de buldu
+   tamam  arayan: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  gömülü: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 2 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+kol: YAYIN-ARA geçişleri
+   tamam  kol 6 kez ARA-YAYIN: ARA'da hiç yayın yok, en geç 1.9 s'de cihazı gördü, YAYIN'a dönünce en geç 0.5 s'de ilk darbe
+   tamam  sonunda: 6 darbe, aralık 0.965-0.965 s, uzunluk 100 ms, +52 Hz, 10 m'de 1.50-1.50 µA/m
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+coklu: üç gömülü cihaz, işaretleme
+   tamam  üç gömülü cihazı da 4 s içinde saydı
+   tamam  oku izleyerek 3 cihaz bulundu ve işaretlendi, 85 s'de
+   tamam  üçü de işaretlenince ekranda BAŞKA YOK
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ayni_no: aynı numaralı iki cihaz, işaretin korunması
+   tamam  aynı numaralı iki cihaz: ilki işaretlenince ikincisi gizlenmedi (4/4)
+   tamam  ilki 30-200 s sonra yeniden duyulunca bulunmuş olarak tanındı (karelerin %100'i)
+   tamam  senaryodaki 4 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+arkadas: arama başlarken yanımızdaki cihaz basıyor
+   tamam  arkadaş 5 s sonra susunca 15 m'deki aynı numaralı cihaz: 8/8 gösterildi, en geç 2.5 s'de
+   tamam  senaryodaki 8 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+yanyana: bulunan cihaz basarken az ötedeki ikincisi
+   tamam  işaretlenen cihaz 1 m'de basmayı sürdürürken 6-15 m'deki ikinci kişi: 6/6 durumda göründü (en kötüsünde karelerin %100'i)
+   tamam  senaryodaki 6 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+bitisik: aynı numaralı iki kişinin darbeleri değiyor
+   tamam  aynı numaralı iki kişinin darbeleri 12-180 ms arayla: 8/8 cihaz ikincisini ya hemen gösterdi ya "BULUNANI KAPAT" dedi; kapatılınca 8'inde ikinci kişi göründü, 0'inde yazı kalkmadı
+   tamam  senaryodaki 8 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+bekleme: BEKLEME'den aramaya dönüş
+   tamam  BEKLEME'de 30 s boyunca yayın yok
+   tamam  BEKLEME'de 90 s boyunca yayın yok
+   tamam  BEKLEME'de 150 s boyunca yayın yok
+   tamam  BEKLEME'den dönünce bulunmuş kişi bulunmuş olarak kaldı (3/3)
+   tamam  senaryodaki 3 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+yakin: ince arama
+         gerçek -> ekran (m): 8.00->7.9 6.40->6.3 5.12->5.1 4.10->4.1 3.28->3.3 2.62->2.6 2.10->2.1 1.68->1.7 1.34->1.3 1.07->1.1 0.86->0.8 0.69->0.7 0.55->0.6 0.44->0.5 0.35->0.5 0.28->0.4
+   tamam  8 metreden 0.25 metreye yaklaşırken sayı hep küçüldü, 0.5 m'ye kadar hata %30'un altında (16/16)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+tek_yakin: tek ve çok yakın verici: hayalet olmamalı
+   tamam  tek verici, 0.3-5 m: 30/30 cihaz hep tek cihaz gösterdi (karelerin %0.0'inde fazlası var)
+   tamam  ilk gösterilen mesafe 30/30 kez doğru (%30)
+   tamam  senaryodaki 30 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+hayalet: verici yokken cihaz görmemeli
+   tamam  verici yok, kendi paraziti hesaplananın 1 katı: 40 s yürüyüşte 0/6 cihaz hayalet gösterdi
+   tamam  verici yok, kendi paraziti hesaplananın 3 katı: 40 s yürüyüşte 0/6 cihaz hayalet gösterdi
+   tamam  senaryodaki 12 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+dis_parazit: dışarıdan gelen sabit tonlar
+   tamam    +0 Hz'te   30 nA/m sabit parazit: 0/60 karede hayalet, 8 m'deki cihaz bulundu, 7.9 m (gerçek 8.1)
+   tamam   +37 Hz'te  100 nA/m sabit parazit: 0/60 karede hayalet, 8 m'deki cihaz bulundu, 8.0 m (gerçek 8.1)
+   tamam   -52 Hz'te  300 nA/m sabit parazit: 0/60 karede hayalet, 8 m'deki cihaz bulundu, 8.1 m (gerçek 8.1)
+   tamam  +450 Hz'te 1000 nA/m sabit parazit: 0/60 karede hayalet, 6 m'deki cihaz bulundu, 5.7 m (gerçek 5.7)
+   tamam  -300 Hz'te  100 nA/m sabit parazit: 0/60 karede hayalet, 8 m'deki cihaz bulundu, 8.1 m (gerçek 8.1)
+   tamam   +90 Hz'te 3000 nA/m sabit parazit: 0/60 karede hayalet, 4 m'deki cihaz bulundu, 3.9 m (gerçek 3.9)
+   tamam  senaryodaki 6 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+engelleme: standardın duyarlılık ve engelleme sınavı
+   tamam  80 nA/m'lik yayın: 8/8 cihaz duydu, en geç 1.3 s'de; yayın yokken hayalet 0
+   tamam  80 nA/m'lik yayın, yanında 450 kHz'te 17.8 µA/m varken: 8/8 cihaz duydu, en geç 1.3 s'de; yayın yokken hayalet 0
+   tamam  senaryodaki 16 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+dipdibe: yanındaki cihaz yayındayken ARA'ya geçmek
+   tamam  yanı başındaki cihaz yayındayken ARA'ya geçen 10 cihazın 10'i sonradan uzaktakini doğru gösterdi (mesafe hatası en çok %5, ok hatası en çok 5°)
+   tamam  senaryodaki 10 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+soguma: arama sürerken antenlerin kayması
+   tamam  endüktans aramanın ortasında %3 kaydı: önce mesafe hatası en çok %21, ok 10°; üç dakikada bir yapılan ayardan sonra %5, ok 7°
+   tamam  senaryodaki 2 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ekransiz: ekran takılı değil / sonradan geliyor
+   tamam  ekran takılı değilken: 13 darbe, aralık 0.930-0.931 s, uzunluk 99 ms, -40 Hz, 10 m'de 1.39-1.39 µA/m
+   tamam  ilk darbe 2.5 s'de
+   tamam  ekran sonradan gelince kendiliğinden açıldı
+   tamam  ekransız ARAMA'da cihazı sesle bildiriyor (9 bip)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+hat: ekran ve sensör hattı kısa devre
+   tamam  ekran/sensör hattı toprağa kısa devreyken: 12 darbe, aralık 0.947-0.948 s, uzunluk 99 ms, +7 Hz, 10 m'de 1.45-1.45 µA/m
+   tamam  ARAMA'da cihazı sesle bildiriyor (8 bip)
+   tamam  kısa devre kalkınca ekran 1.2 s sonra geri geldi
+   tamam  kural ihlali 0, sıfırlanma 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+sh1106: yanlış ekran sürücüsü (SH1106)
+   tamam  SH1106'lı ekran modülünde de yazılar okunuyor (iki nokta sola kayık)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+sensorsuz: hareket sensörü bozuk
+   tamam  açılışta SENSÖR: YOK yazıyor
+   tamam  hareket sensörü bozukken: 8 darbe, aralık 1.032-1.033 s, uzunluk 99 ms, -3 Hz, 10 m'de 1.46-1.46 µA/m
+   tamam  ARAMA çalışıyor: 10.0 m (gerçek 9.9), ok hatası 5°
+   tamam  sensörsüz ARAMA'da son tuştan sonraki 112 s boyunca aramayı sürdürdü
+   tamam  sonra "TUŞA BAS" diye geri sayım başladı
+   tamam  tuşa basınca aramaya devam etti
+   tamam  kimse basmayınca 255 s sonra kendiliğinden yayında
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+sensor_kaybi: hareket sensörü aramada susup geri geliyor
+   tamam  sensör 2 s sustu, geri gelince ok yine dönüşü izliyor (hata 4°)
+   tamam  ardından kıpırdamadan kaldı: 135 s sonra kendiliğinden yayında
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+kristal: 24 MHz kristal çalışmıyor
+   tamam  kristal çalışmazsa ekranda söylüyor
+   tamam  yanlış frekansta yayın yapmıyor, ötüyor (4 bip)
+   tamam  kristal sonradan çalışınca kendini yeniden başlattı, 3 s'de yayında
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+bozuk_ayar: ayar sayfası yarım yazılmış
+   tamam  ayar sayfası yarım yazılmışken: 10 darbe, aralık 1.015-1.016 s, uzunluk 99 ms, -51 Hz, 10 m'de 1.54-1.54 µA/m
+   tamam  yeni ayar yazılınca sayfa silindi ve düzeldi
+   tamam  ondan sonraki açılışta: 10 darbe, aralık 1.032-1.033 s, uzunluk 99 ms, -0 Hz, 10 m'de 1.54-1.54 µA/m
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+anten: her antenin kopuk ve kısa devre hali
+   tamam  X anteni kopuk: açılışta "X TEL KOPUK / KISA" yazıyor
+   tamam  X anteni kopuk: yayın çıkmıyor, ekranda uyarı ve sürekli alarm
+   tamam  kalan iki antenle ARAMA yine buluyor: 10.0 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  X anteni kısa devre: açılışta "X TEL KOPUK / KISA" yazıyor
+   tamam  X anteni kısa devre: yayın çıkmıyor, ekranda uyarı ve sürekli alarm
+   tamam  kalan iki antenle ARAMA yine buluyor: 10.0 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  Y anteni kopuk: açılışta "Y TEL KOPUK / KISA" yazıyor
+   tamam  yayın bundan etkilenmiyor: 10 darbe, aralık 1.049-1.050 s, uzunluk 99 ms, +48 Hz, 10 m'de 1.40-1.40 µA/m
+   tamam  kalan iki antenle ARAMA yine buluyor: 9.1 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  Y anteni kısa devre: açılışta "Y TEL KOPUK / KISA" yazıyor
+   tamam  yayın bundan etkilenmiyor: 10 darbe, aralık 1.016-1.016 s, uzunluk 100 ms, -52 Hz, 10 m'de 1.34-1.34 µA/m
+   tamam  kalan iki antenle ARAMA yine buluyor: 9.3 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  Z anteni kopuk: açılışta "Z TEL KOPUK / KISA" yazıyor
+   tamam  yayın bundan etkilenmiyor: 10 darbe, aralık 0.964-0.965 s, uzunluk 99 ms, +62 Hz, 10 m'de 1.51-1.51 µA/m
+   tamam  kalan iki antenle ARAMA yine buluyor: 8.5 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  Z anteni kısa devre: açılışta "Z TEL KOPUK / KISA" yazıyor
+   tamam  yayın bundan etkilenmiyor: 11 darbe, aralık 0.947-0.948 s, uzunluk 77 ms, +7 Hz, 10 m'de 1.54-1.54 µA/m
+   tamam  kalan iki antenle ARAMA yine buluyor: 8.5 m (gerçek 8.6)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 6 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+pil: zayıflayan pil
+   tamam  3 pil toplam 3.90 V: 14 darbe, aralık 0.947-0.948 s, uzunluk 99 ms, +14 Hz, 10 m'de 1.53-1.53 µA/m
+   tamam  pil uyarısı: yok
+   tamam  aynı pille ARAMA 15 m'dekini buluyor: 15.0 m (gerçek 15.1)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  3 pil toplam 3.60 V: 12 darbe, aralık 0.896-0.897 s, uzunluk 99 ms, -11 Hz, 10 m'de 1.57-1.57 µA/m
+   tamam  pil uyarısı: AZALDI
+   tamam  aynı pille ARAMA 15 m'dekini buluyor: 15.0 m (gerçek 15.1)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  3 pil toplam 3.40 V: 11 darbe, aralık 0.999-0.999 s, uzunluk 100 ms, +23 Hz, 10 m'de 1.51-1.51 µA/m
+   tamam  pil uyarısı: BİTİYOR
+   tamam  aynı pille ARAMA 15 m'dekini buluyor: 15.0 m (gerçek 15.1)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  3 pil toplam 3.20 V: 10 darbe, aralık 1.016-1.016 s, uzunluk 100 ms, -48 Hz, 10 m'de 1.26-1.27 µA/m
+   tamam  aynı pille ARAMA 15 m'dekini buluyor: 15.0 m (gerçek 15.1)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  3 pil toplam 3.05 V: 11 darbe, aralık 0.931-0.931 s, uzunluk 100 ms, -36 Hz, 10 m'de 1.31-1.32 µA/m
+   tamam  pil uyarısı: SON!
+   tamam  aynı pille ARAMA 15 m'dekini buluyor: 15.0 m (gerçek 15.1)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 5 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+tus: takılı kalan tuş
+   tamam  tuş takılıyken açıldı: ilk darbe 5.0 s'de
+   tamam  tuş takılıyken: 18 darbe, aralık 0.947-0.948 s, uzunluk 99 ms, +13 Hz, 10 m'de 1.44-1.44 µA/m
+   tamam  yayındayken 25 s basılı kaldıktan sonra: 6 darbe, aralık 0.948-0.948 s, uzunluk 99 ms, +13 Hz, 10 m'de 1.44-1.44 µA/m
+   tamam  kural ihlali 0, sıfırlanma 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+menu: açık unutulan menü
+   tamam  YAYIN menüsü açık unutuldu: 7 s sonra yeniden yayında
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+unutulan: yayını durduran ekranlar açık kalırsa
+   tamam  CİHAZ NO ekranı açık bırakıldı
+   tamam  10 s sonra yeniden yayında
+   tamam  aynı ekrandayken kol ARA'ya alınınca 0.9 s'de aramaya geçti
+   tamam  ARAMA'da AYRINTI sayfası açık bırakıldı, cihaz kıpırdamıyor
+   tamam  132 s sonra kendiliğinden yayında
+   tamam  GRUP TESTİ açık bırakıldı, kimse gelmedi: 44 s sonra yeniden yayında
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+hareketsiz: ARA'da kıpırdamadan kalan kişi
+   tamam  ARA'da 2 dakika kıpırdamadı: henüz yayın yok
+   tamam  sonra geri sayım başlıyor
+   tamam  15 s sonra kendiliğinden yayında (kol hâlâ ARA'da)
+   tamam  hareketsizlik yayını: 12 darbe, aralık 0.914-0.914 s, uzunluk 100 ms, +44 Hz, 10 m'de 1.51-1.51 µA/m
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  ara ara kıpırdayan kişi 165 s boyunca ARAMA'da kaldı
+   tamam  senaryodaki 2 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+yavas: işlemci hesaptan yavaş çıkarsa
+   tamam  işlemci %50 yavaş sayıldı, altı verici var: kaçan paket 0, en uzun sinyal hesabı 18.3 ms (sınır 16)
+   tamam  kural ihlali 0, sıfırlanma 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ayar: cihaz numarası kalıcı hafızada
+   tamam  menüden numara 3 artırıldı: ritim 1066 ms'den 914 ms'ye geçti
+   tamam  pil çıkıp takılınca numara hafızada kaldı (913 ms)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+dfu: USB'den yükleme moduna giriş
+   tamam  tuş basılı açılınca USB YÜKLEME ekranı
+   tamam  bırakıp yeniden basınca ST'nin yükleyicisine geçti
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+bekci: donanım takılırsa kendini toparlama
+   tamam  ARAMA'da örnekleme durdu: bekçi köpeği cihazı yeniden başlattı, arama geri geldi (1 sıfırlanma)
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 1
+uzun: uzun süreli yayın
+   tamam  30 s sonra ekran kapandı
+   tamam  ekran kapalı 5 dakika: 286 darbe, aralık 1.050-1.050 s, uzunluk 99 ms, +50 Hz, 10 m'de 1.45-1.45 µA/m
+   tamam  ritim kaymıyor: aralıklar arasında en çok 0.0 ms fark
+   tamam  zamanın %98'inde işlemci uykuda
+   tamam  tuşa basınca ekran 0.2 s'de geri geliyor
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+grup: grup testi ekranı
+   tamam  GRUP TESTİ 1 metredeki ikinci cihazı ölçtü
+   tamam  sonuç TAMAM (iki cihaz da rastgele üretilmiş)
+   tamam  ölçen: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  ölçülen: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 2 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+oz_test: kendini test ve sarım önerisi
+   tamam  KENDİNİ TEST: rastgele üretilmiş 6 sağlam cihazın 6'i HER ŞEY TAMAM dedi; yazdıkları menzil 33-44 m, gürültü 8-17 nA/m
+   tamam  bobinin endüktansı 1.75 katıyken açılışta "X 1 SARIM SÖK" yazıyor
+   tamam  bobinin endüktansı 0.70 katıyken açılışta "X 1 SARIM EKLE" yazıyor
+   tamam  bobinin endüktansı 1.55 katıyken açılışta "Y 1 SARIM SÖK" yazıyor
+   tamam  bobinin endüktansı 0.70 katıyken açılışta "Y 1 SARIM EKLE" yazıyor
+   tamam  bobinin endüktansı 1.55 katıyken açılışta "Z 1 SARIM SÖK" yazıyor
+   tamam  bobinin endüktansı 0.75 katıyken açılışta "Z 1 SARIM EKLE" yazıyor
+   tamam  senaryodaki 12 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ekran_parazit: ekranın iç saati 457 kHz'e denk geliyor
+   tamam  ekran 40 nA/m parazit yapıyor (menzili yarıya indirir): kendini test fark etti
+   tamam  ekranın saatini 8. koddan 3. koda aldı, sonuç HER ŞEY TAMAM
+   tamam  pil çıkıp takılınca da aynı ayarla açıldı
+   tamam  ardından 25 m'deki cihazı 1.3 s'de buldu
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ok_yonu: Y anteni ters takılı, test ediliyor
+   tamam  OK YÖNÜ TESTİ bitti ve kaydedildi
+   tamam  Y anteni ters takılı olduğu halde ok sağ öne bakıyor (42°)
+   tamam  pil çıkıp takılınca da doğru (42°)
+   tamam  çip: kural ihlali 0, sıfırlanma 0, kaçan paket 0
+   tamam  senaryodaki 1 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+ok_ogren: antenlerin yönü bilinmiyor, kendi öğreniyor
+   tamam  tellerin yönü bilinmeyen 8 cihazın 8'inde ok, kişi sağa sola dönerken en geç 6 s'de kendini düzeltti
+   tamam  8/8 cihaz öğrendiğini hafızaya yazdı
+   tamam  senaryodaki 8 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+rastgele: rastgele kurcalama
+   tamam  4'er dakika rastgele kol ve tuş: 4/4 cihaz sonunda doğru yayında
+   tamam  bu sırada kural ihlali ya da sıfırlanma: 0
+   tamam  senaryodaki 4 cihazda çipin kurallarına aykırı iş: 0, bekçi köpeği sıfırlaması: 0
+
+43 senaryo, 223 kontrol: 223 tamam, 0 KALDI

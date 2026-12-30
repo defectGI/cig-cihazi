@@ -4,8 +4,10 @@
 #include <math.h>
 #include <stdio.h>
 
-// ------------------------------------------------------------------------------------ KALİBRASYON
-// Yayındaki ikinci cihazı 5 m uzağa, X anteni (uzun kenarı) sana bakacak şekilde koy.
+// ------------------------------------------------------------------------------------ OK YÖNÜ TESTİ
+// Y anteni ters sarılmış ya da iki teli klemense ters takılmışsa ok sağ yerine solu gösterir. Cihaz bunu aramada kendi de öğrenir
+// (arama.c, yonu_ogren); bu test isteyene. Hareket sensörü bozuksa tek yol budur. Tel sökmeye gerek yok:
+// yayındaki ikinci cihazı 3 metre sağ öne koy (45 derece, ucu yani kısa kenarı sana baksın). İşaret tersse cihaz bunu hafızasına yazar.
 static bool uc_darbe(float ort[3]) {  // en güçlü cihazın 3 darbesinin ortalaması
     float s[3] = {0, 0, 0};
     int n = 0;
@@ -35,50 +37,45 @@ static bool uc_darbe(float ort[3]) {  // en güçlü cihazın 3 darbesinin ortal
     return true;
 }
 
-static void tus_bekle(void) {
-    while (tus())
+static bool tus_bekle(void) {  // false: bir dakika kimse basmadı ya da kol çevrildi
+    uint32_t b = ms();
+    while (tus() && ms() - b < 3000)
         bekle(10);
-    while (!tus() && sw_arama())
+    while (!tus() && sw_arama() && ms() - b < 60000)
         bekle(10);
-    while (tus())
+    bool basti = tus();
+    while (tus() && ms() - b < 63000)
         bekle(10);
+    return basti && sw_arama();
 }
 
-void kalibrasyon(void) {
-    static const char *ad[4] = {"ÖN YÜZÜ HEDEFE", "SAĞ YANI HEDEFE", "KAPAĞI HEDEFE", "HEDEF SAĞ ÖNDE 45"};
-    kalib_t y = {{0, 0, 0}, 1};
-    float v[3];
-    char s[24];
-    for (int a = 0; a < 4; a++) {
-        snprintf(s, sizeof s, "ADIM %d/4", a + 1);
-        mesaj(s, ad[a], "5 METRE - TUŞA BAS");
-        tus_bekle();
-        if (!sw_arama())
-            return;
-        mesaj(s, "BEKLE...", "KIPIRDATMA");
-        bekle(1200);
-        if (!uc_darbe(v)) {
-            mesaj("OLMADI", "SİNYAL YOK", "");
-            bip(800, 400);
-            bekle(1500);
-            return;
-        }
-        if (a < 3)
-            y.ref[a] = fabsf(v[a]);
-        else
-            y.y_isaret = v[0] * v[1] >= 0 ? 1 : -1;  // hedef sağdaysa X ve Y aynı işaretli olmalı
+static void sonuc(const char *a, const char *b, const char *c, bool iyi) {
+    mesaj(a, b, c);
+    if (iyi)
         bip(3000, 120);
+    else
+        bip(800, 400);
+    bekle(2000);
+}
+
+void ok_yonu_testi(void) {
+    float v[3];
+    mesaj("OK YÖNÜ", "SAĞ ÖNE KOY, 3 METRE", "UCU SANA BAKSIN - BAS");
+    if (!tus_bekle())
+        return;
+    mesaj("OK YÖNÜ", "BEKLE...", "KIPIRDATMA");
+    bekle(1200);
+    if (!uc_darbe(v)) {
+        sonuc("OLMADI", "SİNYAL YOK", "", false);
+        return;
     }
-    for (int e = 0; e < 3; e++)
-        if (y.ref[e] < 2e-6f) {
-            mesaj("OLMADI", "EKSEN ÇOK ZAYIF", "");
-            bip(800, 400);
-            bekle(1500);
-            return;
-        }
-    kal = y;
-    ayar.kal_var = 1;
+    float x = v[EKSEN_X] / kal.ref[EKSEN_X], y = v[EKSEN_Y] / kal.ref[EKSEN_Y], o = fabsf(x) > 0 ? fabsf(y / x) : 0;
+    if (o < 0.35f || o > 2.9f) {  // 20-70 derece dışında: işarete güvenilmez
+        sonuc("OLMADI", "TAM SAĞ ÖNE KOY", "45 DERECE", false);
+        return;
+    }
+    kal.y_isaret = ayar.y_isaret = x * y >= 0 ? 1 : -1;  // hedef sağdaysa X ve Y aynı işaretli olmalı
+    ayar.yon_var = 1;
     bool ok = ayar_yaz(&ayar);
-    mesaj(ok ? "TAMAM" : "HATA", ok ? "KAYDEDİLDİ" : "YAZILAMADI", "");
-    bekle(1500);
+    sonuc(ok ? "TAMAM" : "HATA", ok ? "KAYDEDİLDİ" : "YAZILAMADI", "", ok);
 }

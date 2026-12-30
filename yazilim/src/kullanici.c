@@ -76,10 +76,13 @@ void ses_sustur(void) {
 static uint32_t basti;
 bool uzun;
 
+// Şu an, ama hiç 0 olmaz (0: "yok") ve ms()'i geçmez. ms() | 1 yazsaydık bazen 1 ms ileriyi gösterir, "geçen süre" dev bir sayı çıkardı.
+uint32_t simdi(void) { return (ms() - 1) | 1; }
+
 int tus_olay(void) {
     if (tus()) {
         if (!basti) {
-            basti = ms() | 1;
+            basti = simdi();
             uzun = false;
         } else if (!uzun && ms() - basti > 700) {
             uzun = true;
@@ -87,7 +90,8 @@ int tus_olay(void) {
         }
         return 0;
     }
-    int r = basti && !uzun && ms() - basti > 30 ? 1 : 0;
+    // Temas sıçraması 10 ms'den kısadır.  Eşiği büyütme: ekran çizilirken 25 ms bakamıyoruz, hızlı bir dokunuş o kadar kısa görünür.
+    int r = basti && !uzun && ms() - basti > 10 ? 1 : 0;
     basti = 0;
     return r;
 }
@@ -99,7 +103,7 @@ void tus_birak(void) {
     while (tus() && ms() - b < 2500)
         bekle(10);
     if (tus()) {
-        basti = ms() | 1;
+        basti = simdi();
         uzun = true;
     } else {
         basti = 0;

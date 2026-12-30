@@ -62,10 +62,10 @@ static void goz_ok(int x, int y, int r, float a) {
     ok_ciz(x, y, r, a);
 }
 
-#define ekran_sil()           goz_sil()
-#define yazi_orta(y, b, s)    goz_orta(y, b, s)
-#define yazi(x, y, b, s)      goz_yazi(x, y, b, s)
-#define ok_ciz(x, y, r, a)    goz_ok(x, y, r, a)
+#define ekran_sil()        goz_sil()
+#define yazi_orta(y, b, s) goz_orta(y, b, s)
+#define yazi(x, y, b, s)   goz_yazi(x, y, b, s)
+#define ok_ciz(x, y, r, a) goz_ok(x, y, r, a)
 #include "arayuz.c"
 
 static bool var(const char *s) {
@@ -92,11 +92,12 @@ static ekr ne_yaziyor(void) {
         return E_BEKLEME;
     if (var("HAREKET?"))
         return E_HAREKET;
-    if (var("İŞARETLENDİ") || var("ÇOK UZAK") || var("BULDUN MU") || var("ARA'DASIN") || var("ANTEN AYARI") || var("AÇILIŞ"))
+    if (var("İŞARETLİ") || var("ÇOK UZAK") || var("BULDUN MU") || var("ARA'DASIN") || var("ANTEN AYARI") ||
+        var("AÇILIŞ"))
         return E_MESAJ;
     if (goz.sayi[0])
         return goz.ok ? E_OK : E_INCE;
-    if (var("BAŞKA YOK"))
+    if (var("BAŞKA YOK") || var("2 KİŞİ"))
         return E_BASKA_YOK;
     if (var("ŞERİT"))
         return E_ARAMA;
@@ -110,7 +111,8 @@ typedef struct {
     const char *ad;
     float bakis, tepki;  // kaç saniyede bir ekrana bakar, gördüğüne kaç saniyede uyar
     float hiz;  // kaba aramada yürüyüş, m/s
-    float hacsiz, hizli, ani, yuksek, dar;  // olasılık: ince aramada haç yok / hızlı / ani hareket / kardan yüksek / sondası dar
+    float hacsiz, hizli, ani, yuksek,
+        dar;  // olasılık: ince aramada haç yok / hızlı / ani hareket / kardan yüksek / sondası dar
     float ok_yanlis;  // her bakışta oku yanlış anlama olasılığı
     float egme;  // cihazı ne kadar eğer, derece
     float tus, don, kac;  // dakikada: yanlışlıkla tuşa basma, donup kalma, ekrana bakmadan koşma
@@ -192,7 +194,7 @@ static struct {
     double hayalet;  // olandan fazla cihaz listelenen süre
 } R;
 
-#define KURBAN G[0]
+#define KURBAN  G[0]
 #define ARKADAS G[1]
 
 static bool iz;  // IZ=<sahne>: o sahneyi saniye saniye yaz
@@ -354,9 +356,9 @@ static void insan(void) {
         }
     }
     if (iz && T % 1000 == 0)
-        printf("    %4.0f sn  yer %5.1f m  ekran %-5s ok %4.0f  is %s kol %d%s  en az %.1f  not: %s\n", t - R.basla, kurbana(),
-               goz.sayi, goz.aci, (const char *[]){"kaba", "ince", "SONDA"}[I.is], I.kol, I.donuyor ? " donuyor" : "",
-               I.en_iyi, goz.n > 1 ? goz.s[goz.n - 2] : "");
+        printf("    %4.0f sn  yer %5.1f m  ekran %-5s ok %4.0f  is %s kol %d%s  en az %.1f  not: %s\n", t - R.basla,
+               kurbana(), goz.sayi, goz.aci, (const char *[]){"kaba", "ince", "SONDA"}[I.is], I.kol,
+               I.donuyor ? " donuyor" : "", I.en_iyi, goz.n > 1 ? goz.s[goz.n - 2] : "");
     // ---- arkadaş 3-8 m yanında geziyor, cihazı yayında
     if (k->arkadas && NG > 1 && ARKADAS.L > 0) {
         double f = t * 0.15;
@@ -521,7 +523,7 @@ static void sahne(const kisi *k, int no, double der, double uzak) {
     memset(&R, 0, sizeof R);
     memset(&h, 0, sizeof h);
     memset(&goz, 0, sizeof goz);
-    ayar = (ayar_t){{{KAL_X, KAL_Y, KAL_Z}, 1.0f}, 0, 1};
+    ayar = (ayar_t){1.0f, 1, 1};
     I.k = k;
     I.hacsiz = zar() < k->hacsiz;
     I.hizli = zar() < k->hizli;
@@ -588,8 +590,8 @@ int main(int c, char **v) {
             } else if (getenv("ACIK"))
                 printf("      sahne %3d bulunamadi: derinlik %.1f, uzaklik %.1f m, ekran %d, is %d, "
                        "yanlis sonda %d, 'baska yok' %.0f sn, ince gordu %d, h.r %.1f\n",
-                       n, KURBAN.z, kurbana(), ne_yaziyor(), I.is, R.yanlis_sonda, R.sure[E_BASKA_YOK],
-                       R.ince_gordu, h.r);
+                       n, KURBAN.z, kurbana(), ne_yaziyor(), I.is, R.yanlis_sonda, R.sure[E_BASKA_YOK], R.ince_gordu,
+                       h.r);
             sonda += R.yanlis_sonda;
             kaza += R.sure[E_BASKA_YOK] > 0;
             inc += R.ince_gordu;
@@ -611,12 +613,13 @@ int main(int c, char **v) {
         for (int n = 0; n < bul; n++)
             kar += (s[n] - ort) * (s[n] - ort) / bul;
         if (uzak > 0)
-            printf("  %-17s ortalama %.0f +- %.0f sn, 3 dakikadan kisa %%%d | kaba %.0f sn, ince %.0f sn\n", KISI[i].ad, ort,
-                   sqrt(kar), 100 * b3 / S, kab, inc_);
+            printf("  %-17s ortalama %.0f +- %.0f sn, 3 dakikadan kisa %%%d | kaba %.0f sn, ince %.0f sn\n", KISI[i].ad,
+                   ort, sqrt(kar), 100 * b3 / S, kab, inc_);
         double hepsi = ek[E_OK] + ek[E_INCE],
                kayip = ek[E_MENU] + ek[E_YAYIN] + ek[E_BEKLEME] + ek[E_BASKA_YOK] + ek[E_DIGER] + ek[E_HAREKET];
         printf("  %-17s bulan %%%3d | 5 dk icinde %%%2d | ortanca %3.0f sn | bosa sonda %.2f | ok ters %%%2.0f | "
-               "kurbani yanlislikla isaretleyen %%%2d | yanlis ekranda %%%2.0f | hayalet cihaz %%%2.0f | ince ekrani goren %%%d\n",
+               "kurbani yanlislikla isaretleyen %%%2d | yanlis ekranda %%%2.0f | hayalet cihaz %%%2.0f | ince ekrani "
+               "goren %%%d\n",
                KISI[i].ad, 100 * bul / S, 100 * bul5 / S, bul ? s[bul / 2] : 0, (double)sonda / S,
                100 * okt / fmax(okv, 1), 100 * kaza / S, 100 * kayip / top, 100 * hay / fmax(hepsi, 1), 100 * inc / S);
         fflush(stdout);

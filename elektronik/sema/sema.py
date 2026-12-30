@@ -192,13 +192,13 @@ s.R(52, g[1], 52, g[1] - 8, "R13\n100k", "l")
 s.gnd(52, g[1] - 8)
 s.o(66, y)
 s.t(66, y - 2.3, "J3-1", 8)
-s.L(66.6, y, 87.4, y, "X ANTENİ   25 sarım ≈ 54 µH")
+s.L(66.6, y, 87.4, y, "X ANTENİ   25 sarım ≈ 68 µH")
 s.o(88, y)
 s.t(88, y - 2.3, "J3-2", 8)
 s.l((88.6, y), (152, y))
 s.d(94, y)
 s.t(94.5, y + 1.8, "MX  (yayında ≈ 15 V)", 8.5, ha="left", fontweight="bold")
-s.C(94, y, 94, y - 14, "C22\n1.5n", "l")
+s.C(94, y, 94, y - 14, "C22\n1n", "l")
 s.gnd(94, y - 14)
 for i, (c, q, p) in enumerate(
     (("C23\n47p", "Q10", "PB5"), ("C24\n100p", "Q11", "PB6"), ("C25\n180p", "Q12", "PB7"), ("C26\n330p", "Q13", "PB8"), ("C27\n680p", "Q14", "PB9"))
@@ -232,13 +232,13 @@ s.net(52, y, "TXMON  PA3")
 s.t(22, y + 17, "Yayın izleme: antendeki gerilimi ≈ 1/12 küçültür", 9, ha="left", fontweight="bold")
 s.t(92, y + 17, "Orta gerilim (yükselteçlerin sıfır noktası)", 9, ha="left", fontweight="bold")
 s.v(98, y + 12, "AVCC")
-s.R(98, y + 12, 98, y, "R15 10k")
-s.R(98, y, 98, y - 11, "R16 10k")
+s.R(98, y + 12, 98, y, "R15 100k")
+s.R(98, y, 98, y - 11, "R16 100k")
 s.gnd(98, y - 11)
 s.d(98, y)
 s.l((98, y), (120, y))
 s.d(114, y)
-s.C(114, y, 114, y - 11, "C21 10µ")
+s.C(114, y, 114, y - 11, "C21 1µ")
 s.gnd(114, y - 11)
 s.net(120, y, "VMID  1.65 V")
 s.son()
@@ -296,8 +296,8 @@ s.net(127, y - 6, "YÜKSEK KAZANÇ  PA0 / PA1 / PA2")
 y = 26
 s.t(6, y + 7, "Y ve Z antenlerinin girişi (X’inki 2. sayfada)", 10, ha="left", fontweight="bold")
 for x, a, j, t, c, bl in (
-    (24, "Y", "J4", "62 sarım\n≈ 173 µH", "C34 470p", (("15p", "PC13"), ("33p", "PC14"), ("47p", "PC15"), ("100p", "PB4"), ("180p", "PB3"))),
-    (106, "Z", "J5", "52 sarım\n≈ 111 µH", "C46 820p", (("47p", "PB12"), ("100p", "PB13"), ("180p", "PB14"), ("330p", "PB15"))),
+    (24, "Y", "J4", "62 sarım\n≈ 199 µH", "C34 330p", (("15p", "PC13"), ("33p", "PC14"), ("47p", "PC15"), ("100p", "PB4"), ("180p", "PB3"))),
+    (106, "Z", "J5", "52 sarım\n≈ 94 µH", "C46 820p", (("47p", "PB12"), ("100p", "PB13"), ("180p", "PB14"), ("330p", "PB15"))),
 ):
     s.L(x, y - 16, x, y, f"{a} ANTENİ\n{t}\n({j})", 4)
     s.gnd(x, y - 16)
@@ -332,7 +332,7 @@ s.d(48, y - 10)
 s.net(42, y - 10, "VBUS", "l")
 s.l((42, y - 10), (62, y - 10))
 s.D(62, y - 10, 62, y, "D1\nB5819W")
-s.R(48, y - 10, 48, y - 20, "R1 100k")
+s.R(48, y - 10, 48, y - 20, "R1 5k1")
 s.gnd(48, y - 20)
 s.R(33, y, 33, y - 10, "R2 100k", "l")
 s.d(33, y - 10)
@@ -348,7 +348,7 @@ for yy, u, o, a, b in ((y, "U6", "3V3  işlemci, ekran, sürücü", "C1\n10µ", 
     s.gnd(80, yy - 9)
     s.ic(88, yy - 4, 18, 8, u + "\nAP2112K-3.3", [("l", 4, "", "1"), ("r", 4, "", "5"), ("b", 9, "", "2"), ("l", 1.3, "", "3")], 8.5)
     s.l((86, yy - 2.7), (88, yy - 2.7))
-    s.t(85.2, yy - 2.7, "EN", 7.5, ha="right")
+    s.t(85.2, yy - 2.7, "EN" if u == "U6" else "3V3", 7.5, ha="right")  # AVCC ancak 3V3 kalkınca açılır
     s.l((97, yy - 4), (97, yy - 7))
     s.gnd(97, yy - 7)
     s.l((106, yy), (118, yy))
@@ -383,14 +383,14 @@ sat = (
     ("PF0 / PF1", "Y1 24 MHz kristal, C13 C14 10p"),
     ("NRST", "C12 100n → GND"),
     ("PB8 (BOOT0)", "R7 10k → GND,  SW4 BOOT tuşu + R6 1k → 3V3"),
-    ("EN  (U6, U7)", "U10 mıknatıs sensörü: kol KAPALI’dayken GND,  R41 100k → VSYS"),
+    ("EN  (U6)", "U10 mıknatıs sensörü: kol KAPALI’dayken GND,  R41 100k → VSYS"),
     ("MODE  PA10", "U11 mıknatıs sensörü: kol ARA’dayken GND"),
     ("BTN  PA15", "SW3 menü tuşu: basınca GND"),
     ("LED  PB11", "R11 1k → D3 → GND"),
     ("BUZ  PB10", "Q3 AO3400A → BZ1 → 3V3  (D2 ters diyot, R10 100k)"),
     ("SCL PA9  SDA PA8", "J6 ekran, U5 LSM6DS3TR-C (adres 0x6A),  R8 R9 5.1k → 3V3"),
     ("PA13 / PA14", "J7 SWD (boş)"),
-    ("VDD, VBAT", "3V3,  C6–C8 100n, C9 10µ"),
+    ("VDD, VBAT", "3V3,  C6–C9 10µ"),
     ("VDDA, VREF+", "AVCC,  C10 100n, C11 1µ"),
 )
 for i, (a, b) in enumerate(sat):

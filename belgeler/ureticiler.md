@@ -1,6 +1,6 @@
 # Kart üreticileri
 
-Fiyatlara 27 Aralık 2026'da firmaların kendi sitelerinden bakıldı. Dosya yüklenmedi, üye olunmadı, teklif istenmedi. Kur: 1 USD = 51,62 TL. Sipariş: 5 kart, 63 × 66 mm, 4 katman, tek yüz dizgi, 146 parça, 43 çeşit.
+Fiyatlara 27 Aralık 2026'da firmaların kendi sitelerinden bakıldı. Dosya yüklenmedi, üye olunmadı, teklif istenmedi. Kur: 1 USD = 51,62 TL. Sipariş: 5 kart, 63 × 66 mm, 4 katman, tek yüz dizgi, 146 parça, 43 çeşit (kart 2; kart 3'te 42).
 
 ## Sonuç
 
@@ -34,6 +34,8 @@ En pahalı parçalar: STM32G431 272 TL, OPA2365 66 TL (3 tane), LSM6DS3TR-C 75 T
 ## Stok
 
 Aynı gün bakılan 23 çeşitten 3'ü stokta yoktu (180, 330 ve 680 pF'lık Murata). Yerlerine aynı değer ve kılıfta, stokta olan Samsung C0G ±%5 kondu; `2-BOM.csv` güncel. Kalan 20 çeşit sıradan direnç, kondansatör ve diyot; stoklarına tek tek bakılmadı.
+
+30 Aralık'ta LCSC ve JLCPCB'de yeniden bakıldı: işlemci 6.778, yükselteç 7.266, regülatör 20.070, yan kol sensörü 3.311, BSS138 22.119, 74AC04 11.265, klemens 72.255. **Az olan kristal:** C700764'ten LCSC'de 110 adet kalmış (en az 10 satılıyor). Biterse aynı değerde olanı: C7471847 (24 MHz, 8 pF, ±10 ppm, 3225). 12 pF'lık kristal alınırsa C13 ve C14 de değişmeli, bu yüzden 8 pF olsun.
 
 ## Yurt dışından doğrudan almak
 

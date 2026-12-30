@@ -2,6 +2,46 @@
 
 Üç parça ayrı ayrı numaralanır. Kart ve kutu: tam sayı (üretime giden her yeni çizim bir artar). Yazılım: `büyük.küçük.düzeltme`; ilk gerçek kartta çalışana kadar 0.x kalır, numara `yazilim/include/ayarlar.h` içindeki `SURUM`.
 
+## 2026-12-30
+
+Kart yapılmadan önce son tur: derlenmiş yazılım, çizilmiş kartın devresine bağlı bir sanal işlemcide uçtan uca çalıştırıldı. Aşağıdaki hataların hepsi böyle bulundu.
+
+**Kart 3** (sipariş verilmedi, kart 2'yi basma)
+- Ayar kondansatörleri kaydırıldı (C22 1,5 nF → 1 nF, C34 470 → 330 pF). Kart 2'de kapalı anahtarların sığası hesaba katılmamıştı; Y anteni birçok kartta ayarlanamayacaktı.
+- C6, C7, C8 100 nF → 10 µF: işlemcinin akım dalgası antene daha az ulaşıyor.
+- U7'nin EN bacağı 3V3'e taşındı: besleme sırası ST'nin kuralına uyuyor.
+- C17, U9'un besleme bacağının dibine geldi.
+- **Dizgi dosyası:** beş parça yanlış açıdaydı (iki regülatör ve USB koruması 90°, USB soketi 180°, ekran soketi 90°). Fabrika fark etmeseydi kart hiç açılmazdı. Açılar artık her parçanın fabrikadaki çizimi karta oturtularak hesaplanıyor.
+- **Klemens** WJ500V değil KF301-5.0-2P: eskisi 2,5 mm daha derindi, iki transistörün üstüne biniyordu; ağzı da ters bakıyor, pil kablosuna kutuda yer kalmıyordu.
+- R1 100k → 5,1k: ılık havada D1'in sızıntısı pil anahtarını kısıp pilin son bölümünü kullanılmaz yapabilirdi.
+- Buzzer'ın kendi ayak izi var; 90° dönük dizilse de çalışır.
+- Ekran soketinin yanında bacak adları yazıyor.
+- 42 çeşit, 146 parça.
+
+**Yazılım 0.3.0** (gerçek çipte denenmedi)
+- **Hayalet cihaz:** 0.2.0 kendi işlemcisinin gürültüsünü 16–30 metrede bir cihaz sanıyordu. Dinlerken işlemci artık uyumuyor, işler toplu yapılıyor, gürültülü paketler atlanıyor.
+- **Gizlenen kişi:** ilk cihaz bulunup işaretlenince, aynı numarada (ya da aynı markadan) ikinci bir cihaz duyulursa o da "bulundu" sayılıp listeden saklanıyordu. Artık işaret ancak frekans, ritim ve darbenin geldiği an birlikte tutarsa geri verilir.
+  Aynı sonuca götüren üç yol daha kapandı: arama başlarken yanımızda biri basıyorsa gömülü kişi "parazit" sayılabiliyordu; bir metredeki cihaz basarken birkaç metre ötedeki ikincisi görünmeyebiliyordu; BEKLEME'den dönünce işaretler kayboluyordu. Bulunan cihaz basmayı sürdürüyorsa ekran BULUNANI KAPAT diyor.
+- **Yakındaki hayalet:** yükselteç ADC'den önce doyduğu için 2 metreden yakındaki tek cihaz birden çok cihaz gibi görünebiliyor, ilk mesafe yanlış çıkabiliyordu.
+- **Ok:** üç anten tam ayarda olmadığında sinyalleri birbirine göre kayıyordu, bazı cihazlarda ok 90°'ye kadar yanlıştı. Kayma ölçülüp geri alınıyor.
+- **Okun sağı solu:** anten tellerinin yönünü cihaz ilk aramada, kişi sağa sola dönerken kendisi öğreniyor. OK YÖNÜ TESTİ artık isteğe bağlı; ama öğrenmeyi [devreye almada](belgeler/7-devreye-alma.md) 8–10 metrede yaptır, uzaktaki zayıf sinyalle olmayabiliyor.
+- **Mesafe:** kalibrasyon kalktı. Cihaz hassaslığını kendisi ölçer; eskiden kalibre edilmeyen cihaz %18 yakın gösteriyordu.
+- **Yayın gücü** antendeki gerilimden ayarlanıyor, ilk darbe tam güçte. Eskiden 8 saniyede tırmanıyor, bazen üç onay bipi hiç gelmiyordu. Ayar sırasında kapalı anahtarlara 50 V'tan fazla gelmesi de önlendi.
+- Antenler aramada 3 dakikada bir yeniden ayarlanır (soğuyunca kayıyorlar). Yakında biri yayındayken yapılan ayar da doğru çıkar.
+- Bitişik ya da üst üste binen darbeler daha iyi ayrılıyor, cihazların ritmi 0,1 ms'ye kadar ölçülüyor: frekansı aynı üç ve dört cihazı doğru sayma %71 ve %21'den %79 ve %49'a çıktı.
+- Eldivenle hızlı dokunuş kaçmıyor (50 ms'lik basış, ekran çizilirken bile).
+- **Sessiz kalan cihaz:** açık unutulan CİHAZ NO ekranında yayın sonsuza kadar duruyordu; AYRINTI sayfasında ve sensör bozukken hareketsizlikten yayına dönüş çalışmıyordu. Üçü de düzeldi. Sensör susarsa 3 saniyede bir yeniden deneniyor.
+- Pil uyarısı SON artık gerçekten geliyor (ölçüm pille birlikte düşen gerilime göre yapılıyordu).
+- Ayar kaydedilirken pil çıkarsa cihaz bir daha açılmayabilirdi; bozuk kaydı artık atlıyor. Kristal geç başlarsa yeniden deniyor. USB yükleyiciye geçerken kesme tablosu da devrediliyor.
+- Banttan 7 kHz uzaktaki güçlü yayın artık içeri katlanmıyor.
+- Yeni: KENDİNİ TEST sayfası (sarım sök/ekle önerisiyle), sinyal kesilince GERİ DÖN, ekran için sessiz saat seçimi, ekran hattı takılırsa kurtarma.
+- İşaretlemeden önce BULDUN MU? sorar; BAŞKA YOK ekranında tuş işareti geri alır.
+
+**Testler**
+- `make -C yazilim test-sanal`: 43 senaryo. Rastgele üretilmiş cihazlar, arızalar, parazit, soğuma, zayıf pil, iki tam cihaz birlikte, oku izleyerek yürüyüş.
+- `test/saskin.c`: kafası karışmış kullanıcı.
+- Yeni hesaplar: `anten_bagi.py`, `parazit.py`; `verici.py` gerçek anahtarlarla yeniden yazıldı.
+
 ## 2026-12-27, ikinci tur
 
 **Kutu 3** (basılmadı). Kart ve yazılım değişmedi.

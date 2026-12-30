@@ -9,12 +9,13 @@ import re
 import subprocess
 import tempfile
 
-from verici import F, L, Q, SURUCU
+from verici import F, L, SURUCU
 
 V3 = 3.3
+Q = 60  # X anteni, tahmin
 
 
-def verici_akimi(c=2225e-12, n=27):
+def verici_akimi(c=1 / ((2 * math.pi * F) ** 2 * L), n=30):  # rezonansta, verici.py'nin bulduğu darbe genişliği
     """yayın sürerken 74AC04'ün beslemeden çektiği ortalama akım (A).  Sürücü 3.3 V ya da 0 V'a 2 ohm'la bağlı."""
     s = f"""guc
 VP p 0 PULSE(0 1 0 2n 2n {n / 170e6} {1 / F})
@@ -53,7 +54,7 @@ EKRAN = 12.0  # yazı ekranı, yaklaşık
 def yayin(yeni=True):
     d = 0.10  # darbenin zamandaki payı
     tx = verici_akimi() * 1e3
-    if yeni:  # kart sürüm 2, yazılım 0.2.0
+    if yeni:  # kart 2 ve 3
         k = {
             "işlemci, darbe arası (24 MHz)": (1 - d) * (UYKU_24 + CEVRE_24),
             "işlemci, darbe sırasında (170 MHz)": d * (UYKU_170 + 0.2 * (KOS_170 - UYKU_170) + CEVRE_170),
@@ -75,7 +76,7 @@ def yayin(yeni=True):
 
 def arama():
     return {
-        "işlemci": UYKU_170 + 0.7 * (KOS_170 - UYKU_170) + CEVRE_170,
+        "işlemci": KOS_170 + CEVRE_170,  # 0.3.0'dan beri dinlerken hiç uyumuyor (donanim.c, "sessiz dinleme")
         "ADC": ADC,
         "yükselteçler": YUKSELTEC,
         "ekran": EKRAN,
@@ -94,7 +95,7 @@ PIL = {
 
 if __name__ == "__main__":
     sure = {}
-    for ad, k in (("YAYIN, kart 1", yayin(False)), ("YAYIN, kart 2", yayin()), ("ARA", arama())):
+    for ad, k in (("YAYIN, kart 1", yayin(False)), ("YAYIN, kart 3", yayin()), ("ARA", arama())):
         t = sum(k.values())
         sure[ad] = t
         print(f"{ad}: {t:.1f} mA")
@@ -104,4 +105,4 @@ if __name__ == "__main__":
     for p, c in PIL.items():
         print(f"{p:22s}" + "".join(f"{c / i:9.0f} saat  " for i in sure.values()))
     en_cok = PIL["lityum AA, -20 °C"] / 72
-    print(f"\n-20 °C'de lityumla 3 gün için sınır: {en_cok:.0f} mA.  Bütçe {sure['YAYIN, kart 2']:.1f} mA, yani {en_cok / sure['YAYIN, kart 2']:.1f} kat pay var")
+    print(f"\n-20 °C'de lityumla 3 gün için sınır: {en_cok:.0f} mA.  Bütçe {sure['YAYIN, kart 3']:.1f} mA, yani {en_cok / sure['YAYIN, kart 3']:.1f} kat pay var")

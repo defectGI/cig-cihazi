@@ -5,8 +5,8 @@
   (paper "A4")
   (title_block
     (title "Verici: sürücü, alıcı anahtarı, yayın izleme")
-    (date "2026-12-27")
-    (rev "2")
+    (date "2026-12-30")
+    (rev "3")
     (company "457 kHz cihaz")
   )
   (lib_symbols

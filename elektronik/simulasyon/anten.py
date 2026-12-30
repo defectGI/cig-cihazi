@@ -1,8 +1,6 @@
-"""Ferrit çubuk antenlerin endüktansı ve etkin alanı (kaba hesap, ±%20).
+"""Ferrit çubuk antenlerin endüktansı ve etkin alanı: elle de yapılabilen kaba hesap (±%20).
 
-Sonuçlar iki yerde kullanılıyor:
-  * elektronik: ayar kondansatörlerinin hangi aralığı kapsaması gerektiği
-  * yazılım: ayarlar.h içindeki NAMU_X, KAL_X, KAL_Y, KAL_Z (kalibrasyona kadar geçerli tahminler)
+Kesin sayılar anten_bagi.py'de. Buradaki formül, ayar kondansatörlerinin hangi aralığı kapsaması gerektiğini görmek için.
 """
 
 import math
@@ -15,11 +13,11 @@ A = math.pi * (CAP / 2) ** 2
 
 # ad: sarım, çubuk boyu, bobin boyu (m), karttaki kondansatörler (pF): sabit + anahtarlı
 ANTEN = {
-    "X": (25, 0.100, 0.0129, 1500, (47, 100, 180, 330, 680)),
-    "Y": (62, 0.050, 0.0316, 470, (15, 33, 47, 100, 180)),
+    "X": (25, 0.100, 0.0129, 1000, (47, 100, 180, 330, 680)),
+    "Y": (62, 0.050, 0.0316, 330, (15, 33, 47, 100, 180)),
     "Z": (52, 0.030, 0.0266, 820, (47, 100, 180, 330)),
 }
-KACAK = 40  # pF, hatlar + BSS138'lerin kapalı kapasitesi (tahmin)
+KACAK = 40  # pF, hatlar + BSS138'lerin kapalı sığası (küçük anahtarlarda). Kesin hesap: yazilim/test/sanal, "kapsama"
 
 
 def cubuk(n, boy, bobin, mur):

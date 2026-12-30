@@ -25,7 +25,7 @@ uint32_t ms(void);
 void bekle(uint32_t m);
 
 // Yayın
-void tx_guc(int n);  // 0 = kapalı, 1..40 = darbe genişliği (saat darbesi). Büyüdükçe antendeki akım artar
+void tx_guc(int n);  // 0 = kapalı, 1..80 = darbe genişliği (saat darbesi). Büyüdükçe antendeki akım artar
 void tx_frekans(int hz);  // yayını 457 000 + hz'e kaydırır (cihazlar birbirinden ayrılsın diye)
 void tx_frekans_sabit(void);
 void test_sinyali(bool ac);  // çok zayıf 457 kHz'i 1 MΩ üzerinden üç antene de verir (kendi kendine ayar için)
@@ -38,8 +38,9 @@ typedef enum { ADC_YAYIN, ADC_ARAMA } adc_mod_t;
 
 void adc_baslat(adc_mod_t m);
 void adc_durdur(void);
-// n paketin ortalamasını alır (paket ≈ 1 ms). lo[] = düşük kazanç gerilimleri (yükselteç girişinde), mon = yayın izleme (V, bacakta)
-void adc_ortala(int n, float lo[3], float *mon);
+// n paketin ortalamasını alır (paket ≈ 1 ms).  lo: üç antenin I ve Q'su, düşük kazançtan (V, yükselteç girişinde),
+// mon: yayın izlemenin genliği (V, bacakta).  Gerekmeyene 0 ver
+void adc_ortala(int n, float lo[3][2], float *mon);
 int vericiler(verici_t l[EN_COK_VERICI]);  // ARAMA modunda duyulan cihazlar, en yakın başta
 void isaretle(int no, bool isaret);
 void listeyi_unut(void);
@@ -49,6 +50,7 @@ void guc_tasarruf(
 
 // Küçük şeyler
 void buzzer(int hz);  // 0 = sus
+extern bool ses_kirletir;  // true: buzzer öterken gelen paketler zayıf sinyal aramada sayılmaz (ANALOG SES'te false)
 void led(bool y);
 bool sw_arama(void);  // yan kol ARA konumunda mı (U11 mıknatıs sensörü)
 bool tus(void);
@@ -65,10 +67,12 @@ bool imu_oku(imu_t *o);
 uint32_t cip_no(void);
 
 typedef struct {
-    kalib_t kal;
-    int kal_var, no;
+    float y_isaret;  // Y anteninin sarım yönü: +1 ya da -1
+    int yon_var, no;  // o işaret biliniyor mu (0 hayır, 1 test edildi, 2 aramada öğrenildi),  cihaz numarası
+    int saat;  // ekranın en sessiz iç saati (kendini test seçer)
 } ayar_t;  // kalıcı hafızada duranlar
 
 bool ayar_oku(ayar_t *a);
 bool ayar_yaz(const ayar_t *a);
 void dfu_atla(void);  // USB'den yazılım yükleme moduna geç
+void yeniden_baslat(void);

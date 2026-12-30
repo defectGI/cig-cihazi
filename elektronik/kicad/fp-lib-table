@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "cig")(type "KiCad")(uri "${KIPRJMOD}/cig.pretty")(options "")(descr "Bu karta özel ayak izleri"))
+)

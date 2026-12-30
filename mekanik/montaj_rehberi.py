@@ -148,7 +148,7 @@ ADIM = [
         "Kartı ve antenleri tak",
         ciz(8, [G, *kart, *[(kaldir(s, 0), r) for s, r in ic_anten]], (165, 250, 260), (40, 66, 8)),
         [
-            "Kartı 4 küçük vidayla (M2,5) tak. Tel uçlarını 1 cm soy, ikiye katla, kartta aynı harf yazan klemense vidala: X, Y, Z. İki ucun yeri fark etmez.",
+            "Kartı 4 küçük vidayla (M2,5) tak. Tel uçlarını 4 cm soy, üç kere ikiye katla (kalın uç sıkı tutar), kartta aynı harf yazan klemense vidala: X, Y, Z. İki ucun yeri fark etmez.",
             "Pil: kırmızı +, siyah −. Sonra antenleri yerlerine bırak, yanlış yere girmezler. X ve Y'yi ikişer kablo bağıyla sık. Z'nin üstüne bir parça köpük bant yapıştır.",
         ],
     ),
@@ -157,7 +157,8 @@ ADIM = [
         ciz(9, [G, *kart, (kaldir(D["ekran"], 10), SIY), *ic_anten, (P["yan-kol"], TU), (P["kol-kapagi"], SIY)], (-170, -180, 230), (38, 56, 14)),
         [
             "Ekranı OLED yazan sokete düz tak. Kolu YAYIN'a al, karttaki BOOT düğmesine basılı tutup USB'yi tak, STM32CubeProgrammer ile cihaz.bin dosyasını yükle.",
-            "Açılış ekranında X, Y ve Z'nin üçü de OK olmalı. Biri -- ise o antenin telini kontrol et. Sonra kapağı yine 1'den 8'e sıkarak kapat.",
+            "Açılış ekranında X, Y ve Z'nin üçü de OK olmalı. Biri -- ise o antenin telini kontrol et. 1 SARIM SÖK ya da EKLE derse yazanı yap.",
+            "Tuşa uzun bas, KENDİNİ TEST'i seç: HER ŞEY TAMAM yazmalı. Sonra kapağı yine 1'den 8'e sıkarak kapat.",
         ],
     ),
 ]

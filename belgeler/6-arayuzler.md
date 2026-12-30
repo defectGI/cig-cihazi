@@ -25,7 +25,7 @@ Elektronik, yazılım ve mekaniğin birbirine verdiği sözler. Bir taraf burada
 | PF0, PF1 | OSC1, OSC2 | 24 MHz kristal | HSE |
 | PA13, PA14 | SWDIO, SWCLK | J7 | |
 
-EN ağı işlemciye gelmez: yazılım OFF konumunu göremez.
+EN ağı (U10 → U6) işlemciye gelmez: yazılım OFF konumunu göremez. U7'nin EN bacağı 3V3'tedir; 3V3 düşünce AVCC da düşer.
 
 ## Konnektörler
 
@@ -38,7 +38,7 @@ EN ağı işlemciye gelmez: yazılım OFF konumunu göremez.
 | J6 | OLED | GND, VCC, SCL, SDA |
 | J7 | SWD (takılmaz) | 3V3, SWDIO, SWCLK, GND |
 
-Anten uçları ters bağlanırsa sinyalin işareti döner; kalibrasyonun 4. adımı Y'nin işaretini öğrenir.
+Anten uçları ters bağlanırsa sinyalin işareti döner. Ok için sadece X ile Y'nin birbirine göre işareti önemli; cihaz onu ilk aramada kişi sağa sola dönerken öğrenir ve saklar (istenirse OK YÖNÜ TESTİ).
 
 ## Kart ↔ kutu
 
@@ -50,7 +50,7 @@ Kendiliğinden geçmeyen, elle bakılacak yükseklikler:
 | --- | --- | --- |
 | Kart üstünde serbest yükseklik | 15,4 | `IH − PT` |
 | Kart altında serbest yükseklik (pil odasının tavanına) | 2,2 | `PZ − BT − OD` |
-| En yüksek parça (klemens) | 14,1 | `D["klemens"]`; kapağın kirişleri 7,2 mm iner ve klemenslerin arasından geçer (`KIRIS`) |
+| Klemens | 10,0 | `D["klemens"]`; kapağın kirişleri 7,2 mm iner ve klemenslerin arasından geçer (`KIRIS`) |
 | Ekran camının üstü, kart üstünden | 13,9 | `D["ekran"]` |
 | Tuşun üstü, kart üstünden | 1,5 | `CB` |
 | Sensörün ortası, kart üstünden | 0,6 | `DZ` |
@@ -59,13 +59,15 @@ Kendiliğinden geçmeyen, elle bakılacak yükseklikler:
 
 | Sayı | Şu an | Dokunulacak yerler |
 | --- | --- | --- |
-| Sarım sayısı ya da tel çapı | X 25, Y 62, Z 52; 0,5 mm | `kutu.py` `SAR` ve dosya adları · `anten.py` · `ayarlar.h` `NAMU_X`, `KAL_*` · belge 8 |
+| Sarım sayısı ya da tel çapı | X 25, Y 62, Z 52; 0,5 mm | `kutu.py` `SAR` ve dosya adları · `anten_bagi.py`, `anten.py` · `ayarlar.h` `AL_*` (mesafe ve yayın gücü bunlardan çıkar), `KAL_*` · belge 8 |
 | Antenlerin yeri | Y, X'in ortasında; Z, Y'nin ortasında | `kutu.py` `XC…ZZ` · sonra `make -C mekanik denetle` (bölüm 6) |
-| Ferrit çubuk | 10 × 100 / 50 / 30 mm | `kutu.py` yataklar, kesme kalıbı · `yakinlik.py` · `anten.py` · `ayarlar.h` · ayar kondansatörleri (belge 3) |
-| Ayar kondansatörü | şemada | `ayarlar.h` `CX_TABAN`, `CX_BIT`, `X/Y/Z_KOD` · `anten.py` |
+| Ferrit çubuğun boyu ya da çapı | 10 × 100 / 50 / 30 mm | `kutu.py` yataklar, kesme kalıbı · `yakinlik.py` · `anten_bagi.py`, `anten.py` · `ayarlar.h` `AL_*` · ayar kondansatörleri (belge 3). Malzemesi (geçirgenliği) değişirse dokunmaya gerek yok |
+| Ayar kondansatörü | şemada | `ayarlar.h` `X/Y/Z_KOD` · `anten_ayari.c` `C0`, `CB` (sadece ekrandaki Q için) · `verici.py` `SABIT`, `AYAR` · sonra `make -C yazilim test-sanal` |
 | Yükselteç kazancı | 2k2 / 220 / 100 | `ayarlar.h` `KAZANC_LO`, `KAZANC_HI` · `alici.py` |
-| Yayın izleme bölücüsü | 10p / 100p | `anten_ayari.h` `MON_ORAN` · `verici.py` |
+| Yayın izleme bölücüsü | 10p / 100p | `anten_ayari.h` `MON_ORAN` (yayın gücünün ölçüsü bu) · `verici.py` |
+| Test sinyali direnci | R18, R26, R34: 1 MΩ | `ayarlar.h` `TEST_AKIMI` (mesafenin ölçüsü bu) |
 | Pil bölücüsü | 100k / 100k | `donanim.c` `pil_volt()` (2 ile çarpar) |
+| Karttaki herhangi bir parça | şema | `make -C elektronik devre` (sanal kart devreyi `simulasyon/devre.txt`ten okur) |
 | Kristal | 24 MHz | `donanim.c` `saat_kur()` · `Makefile` ve `platformio.ini` `HSE_VALUE` |
 | Taşıyıcı bölücüsü | 372 ve 465 | `ayarlar.h`; oranları 1,25 olmak zorunda |
 | Mıknatıs | Ø 6 × 3 mm, N35+ | `kutu.py` yan kol · `miknatis.py` |

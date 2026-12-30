@@ -1,3 +1,3 @@
-// kalibrasyon.h — her cihaz için bir kere: 5 metredeki gerilimleri öğren.
+// kalibrasyon.h — mesafe ayarını cihaz kendisi yapıyor (anten_ayari.c). Kullanıcıya kalan tek soru: ok doğru tarafı mı gösteriyor?
 #pragma once
-void kalibrasyon(void);
+void ok_yonu_testi(void);

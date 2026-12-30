@@ -29,9 +29,9 @@ Kart tek işlemcili: STM32G431CBT6, 170 MHz, 128 KB flash, 32 KB RAM. İşletim 
 
 **İki kazanç.** 0,5 m ile 40 m arasında sinyal 500 000 kat değişir. Yüksek ve düşük kazanç hep birlikte ölçülür, yüksek kazanç doyunca o pencere düşük kazançtan okunur.
 
-**Mesafe.** Alan mesafenin küpüyle azalır: `r = 5 m · (1/h)^(1/3)`, h = 5 metredeki kalibrasyon değerine oran. Karşı cihaz yan yatınca aynı mesafede alan yarıya iner, okunan mesafe yaklaşık %26 büyür (2^(1/3) = 1,26). Bu hata bütün tek noktadan ölçen cihazlarda vardır, düzeltilmiyor.
+**Mesafe.** Alan mesafenin küpüyle azalır: `r = 5 m · (1/h)^(1/3)`, h = ölçülen alanın 5 metredekine oranı. Kaç voltun ne kadar alan ettiğini cihaz her açılışta bilinen bir test akımıyla kendisi ölçer; kalibrasyon yok. Karşı cihaz yan yatınca aynı mesafede alan yarıya iner, okunan mesafe yaklaşık %26 büyür (2^(1/3) = 1,26). Bu hata bütün tek noktadan ölçen cihazlarda vardır, düzeltilmiyor.
 
-**Yön.** X öne, Y yana bakar; ikisinin oranı açıyı verir. "İleri mi geri mi" tek ölçümle bilinemez; mesafe büyümeye başlarsa ok ters çevrilir (GERİ DÖN).
+**Yön.** X öne, Y yana bakar; ikisinin oranı açıyı verir. "İleri mi geri mi" tek ölçümle bilinemez; mesafe büyümeye başlarsa ya da sinyal kesilirse ok ters çevrilir (GERİ DÖN).
 
 **Kim o?** Her cihaz numarasının (1–12) kendi ritmi ve frekans kayması var. Alıcı ikisini de ölçer, bizim cihazları numarasıyla, diğerlerini `?` ile gösterir.
 
@@ -48,9 +48,10 @@ Kart tek işlemcili: STM32G431CBT6, 170 MHz, 128 KB flash, 32 KB RAM. İşletim 
                   v         kol ARA'da
    ┌────────── YAYIN ─────────────────────> ARAMA ──────────┐
    |  menü:       ^                           |  menü: tarama, analog ses,
-   |  grup testi  |                           |  ayrıntı, kalibrasyon, ...
+   |  grup testi  |                           |  ayrıntı, ok yönü testi, ...
    |  bekleme     ├──── kol ARA'dan ayrıldı ──┤             |
    |  cihaz no    |                           |             |
+   |  kendini test|                           |             |
    v              |     120 sn hareketsiz     v             v
  BEKLEME ─────────┴──── + 15 sn uyarı ────────┴───────── BEKLEME
 ```
@@ -64,9 +65,9 @@ Yayında zamanın %90'ı bekleyerek geçer. O sırada yükselteçler beslemesiz,
 ```
 3 x AA ──> Q1 ──> VSYS ──┬──> U6 (AP2112K) ──> 3V3   işlemci, ekran, verici sürücüsü, buzzer
             ^            ├──> U7 (AP2112K) ──> AVCC ──┬──> ADC referansı, VMID
-            |            |                            └──> Q24 ──> AVOP  yükselteçler, sadece aramada (HOLD = 1)
-USB 5 V ──> D1 ──────────┘       ^
-   (USB takılınca Q1 pili ayırır) └── EN: yan kol OFF'ta 0
+            |            |      ^                     └──> Q24 ──> AVOP  yükselteçler, sadece aramada (HOLD = 1)
+USB 5 V ──> D1 ──────────┘      └── EN: 3V3 (önce 3V3, sonra AVCC)
+   (USB takılınca Q1 pili ayırır)     U6'nın EN'i: yan kol OFF'ta 0
 ```
 
 ## Kutu ile kartın ilişkisi

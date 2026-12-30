@@ -3,7 +3,7 @@
   (generator eeschema)
   (uuid f7ce5c75-03bb-5fc1-8ae6-51a358548278)
   (paper "A4")
-  (title_block (title "Güç ve USB") (date "2026-12-27") (rev "2") (company "457 kHz cihaz"))
+  (title_block (title "Güç ve USB") (date "2026-12-30") (rev "3") (company "457 kHz cihaz"))
   (lib_symbols
     (symbol "Connector:Screw_Terminal_01x02"
       (pin_names (offset 1.016) hide)
@@ -908,8 +908,8 @@
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "~" (at 25.4 48.26 0) (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "WJ500V-5.08-2P" (at 25.4 48.26 0) (effects (font (size 1.27 1.27)) hide))
-    (property "LCSC" "C8465" (at 25.4 48.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "KF301-5.0-2P" (at 25.4 48.26 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C474881" (at 25.4 48.26 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid b79d3ecb-244e-5792-8ef5-f7519fd44e08))
     (pin "2" (uuid 83e2464e-e66a-59c7-9ad3-d235a09f9d11))
     (instances
@@ -958,11 +958,11 @@
     (dnp no)
     (uuid 21d179e2-cb85-5a5e-9843-d220d0d07b2e)
     (property "Reference" "R1" (at 68.326 62.357 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "100k" (at 68.326 64.643 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "5k1" (at 68.326 64.643 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "0603WAF1003T5E" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
-    (property "LCSC" "C25803" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "0603WAF5101T5E" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C23186" (at 66.04 63.5 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid f6a64985-9d58-540b-947d-86575b2f9b4e))
     (pin "2" (uuid f4d92247-c1e8-5fba-a792-33c9bcab4585))
     (instances
@@ -1688,7 +1688,7 @@
       )
     )
   )
-  (global_label "EN"
+  (global_label "3V3"
     (shape passive)
     (at 127.0 78.74 180.0)
     (fields_autoplaced)

@@ -2,6 +2,7 @@
 #include "stm32g4xx_hal.h"
 #include "donanim.h"
 #include "ayarlar.h"
+#include <math.h>
 #include <string.h>
 
 static ADC_HandleTypeDef a1, a2;
@@ -15,11 +16,42 @@ static uint16_t b1[2 * YARI], b2[2 * YARI];
 
 static volatile adc_mod_t mod;
 static volatile int top_n;  // adc_ortala için geri sayım
-static float top_lo[3], top_mon;
+static volatile bool top_atla;
+static int32_t top_lo[3][2];
+static float top_mon;
+
+// ---- SESSİZ DİNLEME.  Alıcı 40 metreden gelen, metrede bir nanoamperlik alanı duyuyor; kendi kartımızdaki akımlar bunun elli katını
+// yaratabilir. Bizi rahatsız eden, 457 kHz'te bileşeni olan yani hızla DEĞİŞEN akımlar. En büyüğü işlemcinin kendisi: uyurken 8 mA,
+// çalışırken 28 mA çeker, hangi komutu çalıştırdığına göre de birkaç mA oynar. O yüzden dinlerken:
+//   1) Hiç uyumuyoruz; iş yokken hep aynı boş döngüyü döndürüyoruz.
+//   2) Bütün işleri (sinyal işleme, ekran, sensör) 16 ms'de bir tek seferde yapıp bitiriyoruz. O sırada gelen paketler "kirli"
+//      sayılıyor, dsp.c zayıf sinyal ararken onları atlıyor. Geriye kalan paketlerde (yaklaşık %60) işlemci tam sessiz.
+//   3) Her pakette aynen tekrar eden iş (aşağıdaki paket() kesmesi) taşıyıcının üstünde hiç değişmeyen bir ton bırakır; dsp.c onu
+//      ortalama alıp çıkarıyor. Tekrarı bozmasın diye milisaniye kesmesi (SysTick) dinlerken kapalı, saati paketler ilerletiyor.
+//   4) Tam taşıyıcı frekansında dönen yayın zamanlayıcısı (TIM3) duruyor.
+static volatile bool dinliyor;
+static volatile bool hat_acik, ses_acik, ana_is, dsp_is;  // şu an süren işler: I2C, buzzer, ana döngü, sinyal işleme
+static volatile bool is_oldu;  // bu paket sırasında bunlardan biri çalıştı
+static volatile uint32_t pencere_no;  // işlenen pencere sayısı
+static uint32_t son_paket;  // dsp'ye verilen son paketin bittiği an (işlemcinin saat darbesi sayacı)
+static uint32_t dur_us, dur_ms,
+    dur_artan;  // dinleme ne zaman durdu; o sırada son paketten beri kaç saat darbesi geçmişti
+static uint32_t saat_artan;  // paketlerden biriken saat darbesi, milisaniyeye çevrilmeyi bekliyor
+bool ses_kirletir = true;
 
 void SysTick_Handler(void) { HAL_IncTick(); }
 
 uint32_t ms(void) { return HAL_GetTick(); }
+
+// Mikrosaniye. İşlemcinin kendi sayacı (DWT) uykuda durur, SysTick durmaz: bu yüzden ondan okuyoruz.
+static uint32_t us(void) {
+    uint32_t m, v;
+    do {
+        m = HAL_GetTick();
+        v = SysTick->VAL;
+    } while (m != HAL_GetTick());
+    return m * 1000 + (SysTick->LOAD - v) / (uint32_t)(SAAT_HZ / 1e6f);
+}
 
 // Bekçi köpeği (IWDG): kendi osilatörü var, program ne halde olursa olsun sayar. Bütün döngüler uyu() ya da bekle()
 // çağırdığı için burada sıfırlıyoruz; 8 saniye kimse sıfırlamazsa çip baştan başlar.
@@ -32,13 +64,31 @@ void nobetci_baslat(void) {
     IWDG->KR = 0xAAAA;
 }
 
+// Boş döngü: sayaç değişene ya da süre dolana kadar. Dinlerken bütün beklemeler buradan geçer ki akım hep aynı kalsın.
+static void bos_don(const volatile uint32_t *sayac, uint32_t sure) {
+    static volatile float y = 1;
+    uint32_t o = *sayac, t = HAL_GetTick();
+    ana_is = false;
+    while (*sayac == o && HAL_GetTick() - t < sure)
+        y = y * 0.999f + 0.001f;
+    ana_is = is_oldu = true;
+}
+
+// Döngülerin sonunda çağrılır. Normalde bir sonraki kesmeye (en çok 1 ms) kadar uyur; dinlerken bir sonraki pencereye (16 ms) kadar döner.
 void uyu(void) {
     IWDG->KR = 0xAAAA;  // başlatılmadıysa etkisi yok
-    __WFI();
+    if (dinliyor)
+        bos_don(&pencere_no, 25);
+    else
+        __WFI();
 }
 
 void bekle(uint32_t m) {
+    static const uint32_t sabit = 0;
     uint32_t t = HAL_GetTick();
+    IWDG->KR = 0xAAAA;
+    if (dinliyor && m)
+        bos_don(&sabit, m);
     while (HAL_GetTick() - t < m)
         uyu();
 }
@@ -151,8 +201,10 @@ static void timer_kur(void) {
 
 // CCR hiç ulaşılmayan bir sayıysa yayın yok
 void tx_guc(int n) {
-    if (n > 40)
-        n = 40;
+    if (dinliyor)
+        return;  // zamanlayıcı duruyor, yayın zaten yok
+    if (n > 80)
+        n = 80;
     TIM3->CCR3 = n > 0 ? TASIYICI_BOLEN - n : TASIYICI_BOLEN + 50;
 }
 
@@ -178,12 +230,25 @@ void tx_frekans(int hz) {  // hz: 457 000'den fark. Yayın bitince tx_frekans_sa
 }
 
 void tx_frekans_sabit(void) {
+    if (dinliyor)
+        return;
     TIM3->DIER = 0;
     HAL_DMA_Abort(&d3);
     TIM3->ARR = TASIYICI_BOLEN - 1;
 }
 
 void test_sinyali(bool ac) { TIM3->CCR4 = ac ? TASIYICI_BOLEN / 2 : 0; }
+
+// Dinlerken yayın zamanlayıcısını saatiyle birlikte durdur. Çıkışları son hallerinde (yayın yok, test yok) donar.
+static void tasiyici(bool ac) {
+    if (ac) {
+        __HAL_RCC_TIM3_CLK_ENABLE();
+        TIM3->CR1 |= TIM_CR1_CEN;
+    } else {
+        TIM3->CR1 &= ~TIM_CR1_CEN;
+        __HAL_RCC_TIM3_CLK_DISABLE();
+    }
+}
 
 void anten_alici(bool ac) { yaz(GPIOB, GPIO_PIN_2, ac); }
 
@@ -235,14 +300,29 @@ void guc_tasarruf(bool ac) {
     __enable_irq();
 }
 
+// Buzzer'ın akımı kare dalga: 2700 Hz'te çalarken 169. harmoniği 457 kHz'in dibine düşer ve bir çığ cihazı gibi duyulur.
+// Periyodu en çok 2 µs oynatınca harmonikler taşıyıcının iki yanına kaçıyor; kulak farkı duymaz.
+//     örnek: 370 µs -> 169.09 tur (harmonik çok yakın),   371 µs -> 169.54 tur (tam ortada, iyi)
 void buzzer(int hz) {
     if (hz <= 0) {
         TIM2->CCR3 = 0;
+        ses_acik = false;
         return;
     }
-    uint32_t a = 1000000u / hz;
-    TIM2->ARR = a - 1;
-    TIM2->CCR3 = a / 2;
+    int a = 1000000 / hz, en = a;
+    float uzak = 0;
+    for (int i = a - 2; i <= a + 2; i++) {
+        float k = i * (TASIYICI_HZ * 1e-6f), u = k - floorf(k);  // bir periyotta kaç taşıyıcı turu var, küsuratı ne
+        u = u > 0.5f ? 1 - u : u;
+        if (u > uzak) {
+            uzak = u;
+            en = i;
+        }
+    }
+    ses_acik = ses_kirletir;
+    is_oldu = true;
+    TIM2->ARR = en - 1;
+    TIM2->CCR3 = en / 2;
 }
 
 void led(bool y) { yaz(GPIOB, GPIO_PIN_11, y); }
@@ -310,6 +390,22 @@ void adc_durdur(void) {
     TIM6->CR1 = 0;
     HAL_ADC_Stop_DMA(&a1);
     HAL_ADC_Stop_DMA(&a2);
+    if (dinliyor) {
+        dinliyor = false;
+        tasiyici(true);
+        SysTick->CTRL |= SysTick_CTRL_TICKINT_Msk;
+        dur_artan = DWT->CYCCNT - son_paket;  // dinlerken hiç uyumuyoruz, burada DWT doğru
+        dur_us = us();
+        dur_ms = ms();
+    }
+}
+
+// Dinleme durup yeniden başlarken arada kaç paketlik süre geçti?  dsp.c cihazları ritimlerinden tanıyor, 1 ms'den iyi bilmeli.
+static float ara_paket(void) {
+    if (ms() - dur_ms > 3600000)
+        return 3600000 /
+               1.0066f;  // mikrosaniye sayacı 71 dakikada başa döner; bu kadar aradan sonra zaten kimseyi hatırlamıyoruz
+    return ((us() - dur_us) * (SAAT_HZ / 1e6f) + dur_artan) / (ORNEK_BOLEN * BLOK_ORNEK);
 }
 
 void adc_baslat(adc_mod_t m) {
@@ -327,27 +423,45 @@ void adc_baslat(adc_mod_t m) {
     kanal(&a2, ADC_CHANNEL_17, ADC_REGULAR_RANK_1);
     kanal(&a2, ADC_CHANNEL_13, ADC_REGULAR_RANK_2);
     kanal(&a2, ADC_CHANNEL_3, ADC_REGULAR_RANK_3);
-    dsp_devam();
+    dsp_devam(m == ADC_ARAMA ? ara_paket() : 0);
     top_n = 0;
     HAL_ADC_Start_DMA(&a1, (uint32_t *)b1, 2 * YARI);
     HAL_ADC_Start_DMA(&a2, (uint32_t *)b2, 2 * YARI);
     __HAL_DMA_DISABLE_IT(&d1, DMA_IT_HT | DMA_IT_TC | DMA_IT_TE);  // iki ADC aynı anda bitiyor, tek kesme yeter
+    if (m == ADC_ARAMA) {
+        tasiyici(false);
+        SysTick->CTRL &= ~SysTick_CTRL_TICKINT_Msk;
+        dinliyor = true;
+    }
     TIM6->CNT = 0;
     TIM6->CR1 = TIM_CR1_CEN;
 }
 
 // Her 1 ms'de bir: yeni yarıyı I/Q'ya çevir
 static void paket(int yari) {
-    int32_t hi[3][2], lo[3][2];
-    int s = dsp_iq(b1 + yari * YARI, hi);
-    dsp_iq(b2 + yari * YARI, lo);
-    if (top_n > 0) {
-        for (int e = 0; e < 3; e++)
-            top_lo[e] += dsp_genlik(lo[e]) / KAZANC_LO;
-        top_mon += dsp_genlik(hi[0]);
+    paket_t hi, lo;
+    bool kirli = is_oldu;
+    is_oldu = hat_acik || ses_acik || ana_is || dsp_is;
+    if (dinliyor)  // bir paket 171 120 saat = 1.0066 ms
+        for (saat_artan += ORNEK_BOLEN * BLOK_ORNEK; saat_artan >= (uint32_t)SAAT_HZ / 1000;
+             saat_artan -= (uint32_t)SAAT_HZ / 1000)
+            HAL_IncTick();
+    int s = dsp_iq(b1 + yari * YARI, &hi);
+    dsp_iq(b2 + yari * YARI, &lo);
+    if (top_atla)
+        top_atla = false;  // bu paket, ayar değişmeden önce başlamıştı
+    else if (top_n > 0) {
+        for (int e = 0; e < 3; e++) {
+            top_lo[e][0] += lo.t[e][0];
+            top_lo[e][1] += lo.t[e][1];
+        }
+        top_mon += dsp_genlik(hi.t[0]);
         top_n--;
     }
-    if (mod == ADC_ARAMA && dsp_ekle(hi, lo, s > 1750))
+    if (mod != ADC_ARAMA)
+        return;
+    son_paket = DWT->CYCCNT;
+    if (dsp_ekle(&hi, &lo, s > DOYMA, kirli))
         SCB->ICSR = SCB_ICSR_PENDSVSET_Msk;  // ağır hesabı düşük öncelikli PendSV'ye bırak
 }
 
@@ -365,7 +479,12 @@ void DMA1_Channel2_IRQHandler(void) {
         DMA1->IFCR = DMA_IFCR_CTEIF2;
 }
 
-void PendSV_Handler(void) { dsp_pencere(); }
+void PendSV_Handler(void) {
+    dsp_is = is_oldu = true;
+    dsp_pencere();
+    dsp_is = false;
+    pencere_no++;
+}
 
 // Liste her an PendSV tarafından değişebilir; kopyalarken kesmeleri kısa süre kapat
 int vericiler(verici_t l[EN_COK_VERICI]) {
@@ -387,56 +506,70 @@ void listeyi_unut(void) {
     __enable_irq();
 }
 
-void adc_ortala(int n, float lo[3], float *mon) {
+void adc_ortala(int n, float lo[3][2], float *mon) {
     top_n = 0;
-    for (int e = 0; e < 3; e++)
-        top_lo[e] = 0;
+    memset(top_lo, 0, sizeof top_lo);
     top_mon = 0;
+    top_atla = true;
     __DSB();
     top_n = n;
     uint32_t t = ms();
     while (top_n > 0 && ms() - t < (uint32_t)n + 20)
-        __WFI();
-    for (int e = 0; e < 3; e++)
-        lo[e] = top_lo[e] / n;
+        uyu();
+    for (int e = 0; e < 3 && lo; e++)
+        for (int i = 0; i < 2; i++)
+            lo[e][i] = top_lo[e][i] * (IQ_VOLT / KAZANC_LO) / n;
     if (mon)
         *mon = top_mon / n;
 }
 
-// Pil: ADC'yi kısa süre durdurup PA7'yi okur. Kartta 100k/100k bölücü var, o yüzden 2 ile çarpıyoruz.
-float pil_volt(void) {
-    bool calisiyor = TIM6->CR1 & TIM_CR1_CEN;
-    adc_mod_t eski = mod;
-    adc_durdur();
+// Yavaş değişen bir gerilimi yazılımla başlatılan 16 ölçümle oku (0..4095), sonra ADC'yi örnekleme ayarına geri al
+static float tek_olc(ADC_HandleTypeDef *a, uint32_t kanal_no) {
     ADC_ChannelConfTypeDef c = {0};
-    c.Channel = ADC_CHANNEL_4;
+    c.Channel = kanal_no;
     c.Rank = ADC_REGULAR_RANK_1;
     c.SamplingTime = ADC_SAMPLETIME_640CYCLES_5;
     c.SingleDiff = ADC_SINGLE_ENDED;
     c.OffsetNumber = ADC_OFFSET_NONE;
-    a2.Init.NbrOfConversion = 1;
-    a2.Init.ScanConvMode = ADC_SCAN_DISABLE;
-    a2.Init.ExternalTrigConv = ADC_SOFTWARE_START;
-    a2.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
-    a2.Init.DMAContinuousRequests = DISABLE;
-    HAL_ADC_Init(&a2);
-    HAL_ADC_ConfigChannel(&a2, &c);
+    a->Init.NbrOfConversion = 1;
+    a->Init.ScanConvMode = ADC_SCAN_DISABLE;
+    a->Init.ExternalTrigConv = ADC_SOFTWARE_START;
+    a->Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
+    a->Init.DMAContinuousRequests = DISABLE;
+    HAL_ADC_Init(a);
+    HAL_ADC_ConfigChannel(a, &c);
     uint32_t t = 0;
-    for (int i = 0; i < 16; i++) {
-        HAL_ADC_Start(&a2);
-        HAL_ADC_PollForConversion(&a2, 5);
-        t += HAL_ADC_GetValue(&a2);
+    for (int i = 0; i < 18; i++) {
+        HAL_ADC_Start(a);
+        HAL_ADC_PollForConversion(a, 5);
+        uint32_t v = HAL_ADC_GetValue(a);
+        t += i < 2 ? 0 : v;  // ilk ikisi: iç referans yeni açıldı, oturuyor
     }
-    HAL_ADC_Stop(&a2);
-    a2.Init.NbrOfConversion = 3;
-    a2.Init.ScanConvMode = ADC_SCAN_ENABLE;
-    a2.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T6_TRGO;
-    a2.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
-    a2.Init.DMAContinuousRequests = ENABLE;
-    HAL_ADC_Init(&a2);
+    HAL_ADC_Stop(a);
+    a->Init.NbrOfConversion = 3;
+    a->Init.ScanConvMode = ADC_SCAN_ENABLE;
+    a->Init.ExternalTrigConv = ADC_EXTERNALTRIG_T6_TRGO;
+    a->Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
+    a->Init.DMAContinuousRequests = ENABLE;
+    HAL_ADC_Init(a);
+    return t / 16.0f;
+}
+
+// Pil: ADC'yi kısa süre durdurup PA7'yi okur. Kartta 100k/100k bölücü var, o yüzden 2 ile çarpıyoruz.
+// ADC gerilimi AVCC'ye oranlar. Pil 3,4 V'un altına inince regülatör de AVCC'yi tutamaz, ikisi birlikte düşer ve oran hiç değişmez:
+// cihaz "pil bitti"yi göremezdi. O yüzden AVCC'yi de ölçüyoruz: çipin içindeki sabit referansın fabrikada 3,0 V'ta okunan değeri çipte
+// yazılı.   örnek: fabrikada 1655, şimdi 1600 okuduk  ->  AVCC = 3,0 · 1655 / 1600 = 3,10 V
+float pil_volt(void) {
+    bool calisiyor = TIM6->CR1 & TIM_CR1_CEN;
+    adc_mod_t eski = mod;
+    adc_durdur();
+    float ref = tek_olc(&a1, ADC_CHANNEL_VREFINT), v = tek_olc(&a2, ADC_CHANNEL_4);
+    float avcc = ref > 100 ? VREFINT_CAL_VREF * 1e-3f * *VREFINT_CAL_ADDR / ref : 3.3f;
+    if (avcc < 2.4f || avcc > 3.6f)  // olmayacak bir sayı: ölçü tutmadı
+        avcc = 3.3f;
     if (calisiyor)
         adc_baslat(eski);
-    return t / 16.0f * ADC_VOLT * 2.0f;
+    return v / 4096 * avcc * 2;
 }
 
 // ------------------------------------------------------------------ I2C: ekran ve hareket sensörü
@@ -449,16 +582,43 @@ static void i2c_kur(void) {
     HAL_I2C_Init(&i2);
 }
 
+// Bir okuma yarıda kesilirse (pil sarsıldı, tel oynadı) karşıdaki çip veri hattını toprakta tutup kalabilir; o zaman kimse konuşamaz.
+// Çaresi: saat hattına elle 9 darbe vurmak. Çip elindeki baytı bitirip hattı bırakır.
+static bool hat_bos(void) {
+    if (!(I2C2->ISR & I2C_ISR_BUSY))
+        return true;
+    HAL_I2C_DeInit(&i2);
+    yaz(GPIOA, GPIO_PIN_9, 1);
+    bacak(GPIOA, GPIO_PIN_8, GPIO_MODE_INPUT, GPIO_PULLUP, 0);
+    bacak(GPIOA, GPIO_PIN_9, GPIO_MODE_OUTPUT_OD, GPIO_PULLUP, 0);
+    for (int i = 0; i < 18; i++) {
+        yaz(GPIOA, GPIO_PIN_9, i & 1);
+        for (volatile int j = 0; j < 100; j++)  // yaklaşık 5 µs
+            ;
+    }
+    i2c_kur();
+    for (volatile int j = 0; j < 100; j++)
+        ;
+    return !(I2C2->ISR & I2C_ISR_BUSY);
+}
+
 bool i2c_yaz(uint8_t adr, const uint8_t *v, int n) {
-    return HAL_I2C_Master_Transmit(&i2, adr << 1, (uint8_t *)v, n, 50) == HAL_OK;
+    hat_acik = is_oldu = true;
+    bool ok = hat_bos() && HAL_I2C_Master_Transmit(&i2, adr << 1, (uint8_t *)v, n, 50) == HAL_OK;
+    hat_acik = false;
+    return ok;
 }
 
 bool i2c_oku(uint8_t adr, uint8_t reg, uint8_t *v, int n) {
-    return HAL_I2C_Mem_Read(&i2, adr << 1, reg, I2C_MEMADD_SIZE_8BIT, v, n, 20) == HAL_OK;
+    hat_acik = is_oldu = true;
+    bool ok = hat_bos() && HAL_I2C_Mem_Read(&i2, adr << 1, reg, I2C_MEMADD_SIZE_8BIT, v, n, 20) == HAL_OK;
+    hat_acik = false;
+    return ok;
 }
 
 // LSM6DS3TR-C: 3 eksen ivme + 3 eksen dönüş hızı.  Adres 0x6A (SA0 bacağı toprakta)
 #define IMU 0x6A
+static bool gyro_acik;
 
 static bool imu_reg(uint8_t r, uint8_t v) {
     const uint8_t b[2] = {r, v};
@@ -470,11 +630,14 @@ bool imu_baslat(void) {
     if (!i2c_oku(IMU, 0x0F, &kim, 1) || (kim != 0x6A && kim != 0x69 && kim != 0x6C))
         return false;  // 0x6A: DS3TR-C (diğerleri aynı ailenin uyumlu üyeleri)
     return imu_reg(0x12, 0x44) && imu_reg(0x15, 0x10) && imu_reg(0x16, 0x80) && imu_reg(0x10, 0x40) &&
-           imu_reg(0x11, 0x00);
-    //      BDU + adres otomatik artsın   ivme ve gyro düşük güçte        ivme 104 Hz ±2 g      gyro kapalı
+           imu_reg(0x11, gyro_acik ? 0x44 : 0x00);
+    //      BDU + adres otomatik artsın   ivme ve gyro düşük güçte        ivme 104 Hz ±2 g      gyro
 }
 
-void imu_gyro(bool ac) { imu_reg(0x11, ac ? 0x44 : 0x00); }  // 104 Hz, ±500 °/s  (sadece ARAMA'da açık, pil için)
+void imu_gyro(bool ac) {  // 104 Hz, ±500 °/s  (sadece ARAMA'da açık, pil için)
+    gyro_acik = ac;
+    imu_reg(0x11, ac ? 0x44 : 0x00);
+}
 
 bool imu_oku(imu_t *o) {
     int16_t h[6];
@@ -487,10 +650,10 @@ bool imu_oku(imu_t *o) {
     return true;
 }
 
-// ------------------------------------------------------------------ Ayarları (kalibrasyon + cihaz numarası) kalıcı hafızada sakla (son 2 KB'lık sayfa)
+// ------------------------------------------------------------------ Ayarları (ok yönü + cihaz numarası) kalıcı hafızada sakla (son 2 KB'lık sayfa)
 #define SAYFA     63
 #define SAKLA_ADR (FLASH_BASE + SAYFA * 2048u)
-#define IMZA      0x43494732u
+#define IMZA      0x43494733u
 
 typedef struct {
     uint32_t imza;
@@ -506,15 +669,32 @@ static uint32_t topla(const kayit_t *r) {
     return s;
 }
 
+// Sayfa yazılırken pil çıktıysa orası yarım kalır; çip okurken "düzeltilemeyen bit hatası" der ve NMI verir. Kütüphanenin NMI'si sonsuz
+// döngüdür, cihaz bir daha hiç açılmazdı. Burada hatayı temizleyip devam ediyoruz: sayfa yok sayılır, ilk kayıtta silinip düzelir.
+static volatile bool sayfa_bozuk;
+
+void NMI_Handler(void) {
+    sayfa_bozuk = true;
+    FLASH->ECCR |= FLASH_ECCR_ECCD;
+}
+
 bool ayar_oku(ayar_t *k) {
     const kayit_t *r = (const kayit_t *)SAKLA_ADR;
-    if (r->imza != IMZA || r->toplam != topla(r))
+    sayfa_bozuk = false;
+    kayit_t o;
+    memcpy(&o, r, sizeof o);
+    __DSB();
+    if (sayfa_bozuk || o.imza != IMZA || o.toplam != topla(&o))
         return false;
-    *k = r->k;
+    *k = o.k;
     return true;
 }
 
 bool ayar_yaz(const ayar_t *k) {
+    bool calisiyor =
+        TIM6->CR1 &
+        TIM_CR1_CEN;  // sayfa silinirken program 20 ms donar, paketler kaçar: örneklemeyi durdur, sonra sürdür
+    adc_durdur();
     kayit_t r;
     memset(&r, 0, sizeof r);
     r.imza = IMZA;
@@ -534,6 +714,8 @@ bool ayar_yaz(const ayar_t *k) {
         ok = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, SAKLA_ADR + i, v) == HAL_OK;
     }
     HAL_FLASH_Lock();
+    if (calisiyor)
+        adc_baslat(mod);
     ayar_t t;
     return ok && ayar_oku(&t);
 }
@@ -553,6 +735,8 @@ void dfu_atla(void) {
     }
     __HAL_RCC_SYSCFG_CLK_ENABLE();
     __HAL_SYSCFG_REMAPMEMORY_SYSTEMFLASH();
+    SCB->VTOR = 0x1FFF0000;  // yükleyici USB'yi kesmeyle çalıştırır: kesme tablosu artık onunki
+    __DSB();
     __enable_irq();
     const uint32_t *t = (const uint32_t *)0x1FFF0000;
     void (*git)(void) = (void (*)(void))t[1];
@@ -562,9 +746,13 @@ void dfu_atla(void) {
         ;
 }
 
+void yeniden_baslat(void) { NVIC_SystemReset(); }
+
 bool hw_baslat(void) {
     HAL_Init();
     bool k = saat_kur();
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;  // saat darbesi sayacını aç
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     gpio_kur();
     timer_kur();
     i2c_kur();

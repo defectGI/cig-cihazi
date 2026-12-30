@@ -8,6 +8,7 @@
 #include "../src/anten_ayari.c"
 #include "../src/pil.c"
 #include "../src/kalibrasyon.c"
+#include "../src/oz_test.c"
 #include "../src/yayin.c"
 #include "../src/arama.c"
 #define main cihaz_main
@@ -17,11 +18,14 @@
 #ifndef EKRAN_KLASORU
 #define EKRAN_KLASORU "/tmp"
 #endif
+#include "kirpma.h"
+#undef I  // karmaşık birim; test/saskin.c bu adı kullanıyor
 #include <setjmp.h>
 #define PI2_ 6.283185307179586
 static uint32_t T, bitis;
 static jmp_buf cik_;
-static int sw, tx_n_, kx, darbe_say;
+static int sw, tx_n_, kod_[3], darbe_say;
+bool ses_kirletir;
 static uint32_t darbe_t, en_ara;
 static float pv = 4.35f;
 static bool tus_, hareketli = true, antenyok, calisiyor;
@@ -42,7 +46,8 @@ typedef struct {
 static gomulu G[6];
 static int NG;
 static double ax, ay, bas_, donme;  // arayanın yeri, baktığı yön (derece, sola +), dönme hızı (°/s)
-static double yuk_, burun_, yan_;  // cihazın karın üstündeki yüksekliği (m), burnu yukarı ve yana yatıklığı (derece): test/saskin.c kullanır
+static double yuk_, burun_,
+    yan_;  // cihazın karın üstündeki yüksekliği (m), burnu yukarı ve yana yatıklığı (derece): test/saskin.c kullanır
 static int son_hz;  // buzzer'ın en son çaldığı ses
 
 // Cihazın üç ekseninin dünyadaki yönü: 0 öne (X), 1 sağa (Y), 2 kapaktan yukarı (Z)
@@ -81,8 +86,10 @@ static gomulu yabanci(double x, double y, double z) {
     return (gomulu){x, y, z, ara(0, 360), ara(-60, 60), ara(-60, 60), ara(.8, 1.25), ara(.07, .12), ara(0, 1)};
 }
 
+static double sa;  // dünyanın saati (s)
+static float atlanan;  // örnekleme dururken geçen paket
+
 static void dunya(void) {  // 1 ms'lik I/Q paketi üret ve dsp.c'ye ver
-    static double sa;
     sa += 1 / BLOK_HZ;
     const double GN[3] = {13.8e-9, 20.7e-9, 17.8e-9}, K = 2 * (BLOK_ORNEK / 4) / ADC_VOLT,
                  kok = sqrt(2 * (BLOK_ORNEK / 4)), H5 = TX_MOMENT / (PI2_ * 125);
@@ -108,19 +115,26 @@ static void dunya(void) {  // 1 ms'lik I/Q paketi üret ve dsp.c'ye ver
             gen[i] += fabs(V[i]);
         }
     }
-    int32_t hi[3][2], lo[3][2];
+    paket_t hi, lo;
     for (int i = 0; i < 3; i++)
-        if (gen[i] * KAZANC_HI > 1.41)
+        if (gen[i] * KAZANC_HI > DOYMA * ADC_VOLT)
             doy_ = 1;
-#define KP(x) fmax(-1.6 * K, fmin(1.6 * K, x))
     for (int i = 0; i < 3; i++) {
         double nh = GN[i] * sqrt(ORNEK_HZ / 2) * KAZANC_HI / ADC_VOLT * kok, nl = 0.8 * kok;
-        hi[i][0] = lround(KP(re[i] * KAZANC_HI * K) + nh * rnd());
-        hi[i][1] = lround(KP(im[i] * KAZANC_HI * K) + nh * rnd());
-        lo[i][0] = lround(KP(re[i] * KAZANC_LO * K) + nl * rnd());
-        lo[i][1] = lround(KP(im[i] * KAZANC_LO * K) + nl * rnd());
+        double complex x = re[i] + _Complex_I * im[i], zh = iq_kusuru(x * KAZANC_HI) * K,
+                       zl = iq_kusuru(x * KAZANC_LO) * K;
+        hi.t[i][0] = lround(creal(zh) + nh * rnd());
+        hi.t[i][1] = lround(cimag(zh) + nh * rnd());
+        lo.t[i][0] = lround(creal(zl) + nl * rnd());
+        lo.t[i][1] = lround(cimag(zl) + nl * rnd());
+        for (int j = 0; j < 2; j++) {
+            hi.r[i][j] = hi.t[i][j] / 2;
+            lo.r[i][j] = lo.t[i][j] / 2;
+        }
     }
-    if (dsp_ekle(hi, lo, doy_))
+    static unsigned paket_no;
+    if (dsp_ekle(&hi, &lo, doy_,
+                 paket_no++ % 16 < 5))  // gerçek kartta da paketlerin üçte biri kendi işimizle çakışıyor
         dsp_pencere();
 }
 
@@ -136,6 +150,10 @@ static void adim(void) {
     bas_ += donme * 0.001;
     if (calisiyor)
         dunya();
+    else {
+        sa += 1 / BLOK_HZ;
+        atlanan++;
+    }
     if (yuruyen && T % 50 == 0)
         yuruyen();
     if (T >= bitis)
@@ -155,6 +173,8 @@ void bekle(uint32_t m) {
 bool hw_baslat(void) { return true; }
 
 void nobetci_baslat(void) {}
+
+void yeniden_baslat(void) {}
 
 void tx_guc(int n) {
     yanlis_is += yavas_;
@@ -178,25 +198,35 @@ void anten_alici(bool a) { yuks = a; }
 void guc_tasarruf(bool a) { yavas_ = a; }
 
 void kod_yaz(int x, int y, int z) {
-    kx = x;
-    (void)y;
-    (void)z;
+    kod_[0] = x;
+    kod_[1] = y;
+    kod_[2] = z;
 }
 
 void adc_baslat(adc_mod_t m) {
     yanlis_is += yavas_;
     adc_a = true;
-    dsp_devam();
+    dsp_devam(m == ADC_ARAMA ? atlanan : 0);
+    if (m == ADC_ARAMA)
+        atlanan = 0;
     calisiyor = m == ADC_ARAMA;
 }
 
 void adc_durdur(void) { calisiyor = adc_a = false; }
 
-void adc_ortala(int n, float lo[3], float *mon) {
+void adc_ortala(int n, float lo[3][2], float *mon) {
     bekle(n);
-    float f = antenyok ? 0.01f : 1.0f / (1 + 0.1f * (kx - 13) * (kx - 13));
-    lo[0] = 10e-3f * f;
-    lo[1] = lo[2] = 40e-3f * f;
+    static const float AL_[3] = {AL_X, AL_Y, AL_Z}, KAL_[3] = {KAL_X, KAL_Y, KAL_Z};
+    float H5 = TX_MOMENT / (6.2831853f * 125), f = 0;
+    for (int e = 2; e >= 0; e--) {  // test sinyali: her anten 13. kodda tam ayarlı ve hassasiyeti KAL_X/Y/Z
+        f = antenyok ? 0.01f : 1.0f / (1 + 0.1f * (kod_[e] - 13) * (kod_[e] - 13));
+        if (lo) {
+            lo[e][0] =
+                KAL_[e] * TEST_AKIMI / (1.2566e-6f * AL_[e] * H5) * f * cosf(e * PI2_ * TASIYICI_HZ * SIRA_GECIKME_S);
+            lo[e][1] =
+                KAL_[e] * TEST_AKIMI / (1.2566e-6f * AL_[e] * H5) * f * sinf(e * PI2_ * TASIYICI_HZ * SIRA_GECIKME_S);
+        }
+    }
     if (mon)
         *mon = tx_n_ * 1.05f * f * MON_ORAN;
 }
@@ -274,6 +304,8 @@ void dfu_atla(void) { dfu_say++; }
 
 bool ekran_baslat(void) { return true; }
 
+void ekran_saat(int kod) {}
+
 void ekran_ac(bool a) {
     yanlis_is += yavas_;
     ekran_a = a;
@@ -311,6 +343,11 @@ static void parmak(void) {
     for (int i = 0; i < nb; i++)
         if (T - t0_ >= B[i].t && T - t0_ < B[i].t + (uint32_t)B[i].sure)
             tus_ = true;
+}
+
+static void uzaklas(void) {  // oku izleyen kişi ters yöne yürüyor
+    if (T - t0_ > 6000)
+        ay = -.0012 * (T - t0_ - 6000);
 }
 
 static void kos(const char *n, uint32_t sure) {
@@ -354,7 +391,12 @@ static void arayan(void) {
         // sinyal yok: zikzak
         faz = 0;
         double hedef = 90 + (((int)(ay / 12)) & 1 ? 55 : -55);
+        static uint32_t ice;  // alanın dışına çıkınca 20 saniye ortaya doğru yürü, yoksa köşede gidip gelir
+        if (T + 60000 < ice)
+            ice = 0;  // yeni sahne
         if (ay > 58 || ay < -5 || fabs(ax) > 28)
+            ice = T + 20000;
+        if (T < ice)
             hedef = atan2(30 - ay, -ax) * 57.3;
         donme = fmax(-60, fmin(60, sar(hedef - bas_) * 2));
         hiz = 1.0;
@@ -482,6 +524,15 @@ int main(void) {
     bas(11000, 100);
     bas(12000, 900);
     kos("bekleme", 16000);
+    bas(0, 0);
+    bas(9000, 900);
+    for (int i = 0; i < 3; i++)
+        bas(11000 + 500 * i, 100);
+    bas(13000, 900);
+    NG = 0;
+    kos("oz_test_1", 24000);
+    bas(25000, 100);
+    kos("oz_test_2", 26000);
     sw = 1;
     bas(0, 0);
     NG = 0;
@@ -500,9 +551,17 @@ int main(void) {
     G[0] = bizimki(.5, 1.0, .6, 3);
     kos("ince", 14000);
     bas(12000, 100);
-    kos("isaretlendi", 12700);
-    kos("isaret_sonrasi", 17000);
+    kos("buldun_mu", 12700);
+    bas(12800, 900);
+    kos("isaretlendi", 13900);
+    kos("isaret_sonrasi", 18000);
     bas(0, 0);
+    NG = 1;
+    G[0] = bizimki(0, 24, 1, 3);
+    yuruyen = uzaklas;
+    kos("geri_don", 34000);
+    yuruyen = parmak;
+    ax = ay = 0;
     NG = 0;
     hareketli = false;
     int d0 = darbe_say;
@@ -666,7 +725,7 @@ int main(void) {
     for (int nq = getenv("NQ") ? atoi(getenv("NQ")) : 1; nq <= 4; nq++) {
         int tam = 0, yl = 0, ntop = 0;
         double ilk = 0, son = 0;
-        int S = 20;
+        int S = getenv("SAHNE") ? atoi(getenv("SAHNE")) : 20;
         for (int d = 0; d < S; d++) {
             srand(100 * nq + d);
             NG = nq;

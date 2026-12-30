@@ -3,6 +3,7 @@
 #include "ekran.h"
 #include "hareket.h"
 #include "kullanici.h"
+#include "oz_test.h"
 #include "ortak.h"
 #include "pil.h"
 #include <math.h>
@@ -19,13 +20,15 @@ static void grup(void) {
     listeyi_unut();
     adc_baslat(ADC_ARAMA);
     tus_birak();
-    uint32_t bas = ms(), ciz = 0;
+    uint32_t bas = ms(), ciz = 0, duydu = ms();
     int soylenen = 0;
-    while (!sw_arama() && ms() - bas < 180000) {
+    // Bu sırada yayın yok. Unutulursa ya da yanlışlıkla girildiyse: 45 saniye kimse gelmeyince, en geç 3 dakikada yayına dön
+    while (!sw_arama() && ms() - bas < 180000 && ms() - duydu < 45000) {
         verici_t l[EN_COK_VERICI], *v = 0;
         int n = vericiler(l);
         float r = 0;
         if (n) {
+            duydu = ms();
             r = dsp_mesafe(l[0].v, &kal);
             if (r < 2.5f && l[0].darbe >= 3 && l[0].yas_ms < 1600)
                 v = &l[0];
@@ -107,8 +110,8 @@ void bekleme(void) {
             yazi_orta(4, 2, "BEKLEME");
             yazi_orta(28, 1, "YAYIN YOK");
             char s[32];
-            snprintf(s, sizeof s, "HAREKETSİZ %d SN", (int)((ms() - hareket) / 1000));
-            yazi_orta(40, 1, imu_var ? s : "SENSÖR YOK");
+            snprintf(s, sizeof s, "%s %d SN", imu_var ? "HAREKETSİZ" : "SENSÖR YOK", (int)((ms() - hareket) / 1000));
+            yazi_orta(40, 1, s);
             yazi_orta(54, 1, "TUŞ: ÇIK");
             ekran_gonder();
         }
@@ -127,14 +130,20 @@ void bekleme(void) {
 // o zaman kol YAYIN'a alınana ya da tuşa basılana kadar yayında kal.
 static void no_sec(void) {  // cihaz numarası: kısa basış artırır, uzun basış kaydeder
     int n = ayar.no;
+    bool kol = sw_arama();
+    uint32_t son = ms();
     tus_birak();
     for (;;) {
         char s[8];
         snprintf(s, sizeof s, "NO %d", n);
         mesaj(s, "KISA: DEĞİŞTİR", "UZUN: KAYDET");
         int o;
-        while (!(o = tus_olay()))
+        while (!(o = tus_olay())) {
+            if (ms() - son > 10000 || sw_arama() != kol)
+                return;  // unutuldu ya da kol çevrildi. Bu ekranda yayın yok: numarayı değiştirmeden çık
             UYU();
+        }
+        son = ms();
         if (o == 1)
             n = n % CIHAZ_SAY + 1;
         else {
@@ -157,6 +166,35 @@ static bool cik(bool *zorla, int olay) {
     return *zorla && olay;
 }
 
+static void yayin_ekrani(uint32_t sayac, float volt, int hatali, bool test) {
+    char s[40];
+    ekran_sil();
+    yazi_orta(2, 3, "YAYIN");
+    if (sayac & 1)
+        kutu(120, 0, 6, 6);
+    if (hatali >= 3) {
+        yazi_orta(32, 1, "ANTENDE GERİLİM YOK");
+        yazi_orta(44, 1, "X ANTENİNE BAK");
+    } else {
+        snprintf(s, sizeof s, "NO %d    %s", ayar.no, volt > TX_GERILIM * 0.7f ? "YAYIN TAMAM" : "YAYIN ZAYIF");
+        yazi_orta(30, 1, s);
+        if (test) {
+            yazi_orta(43, 1, "TUŞ: GRUP TESTİ");
+            ters(0, 41, 128, 11);
+        } else {
+            snprintf(s, sizeof s, "ANTEN %s V   GÜÇ %d", ond(volt, 1), tx_n);
+            yazi_orta(43, 1, s);
+        }
+    }
+    if (pil_durum == PIL_USB)
+        yazi_orta(56, 1, "USB");
+    else {
+        snprintf(s, sizeof s, "PİL %s V%s", ond(pil, 2), pil_yazi());
+        yazi_orta(56, 1, s);
+    }
+    ekran_gonder();
+}
+
 bool ilk_acilis = true;
 
 void yayin(bool zorla) {
@@ -169,7 +207,7 @@ bastan:
     int periyot = cihaz_periyot(ayar.no);
     uint32_t t0 = ms(), giris = ms(), son_tus = ms(), sayac = 0;
     int hatali = 0;
-    bool ekran = true;
+    bool ekran = true, duyuruldu = false;
     float volt = 0;
     while (!cik(&zorla, 0)) {
         // ---- darbe
@@ -177,30 +215,28 @@ bastan:
         adc_baslat(ADC_YAYIN);
         tx_guc(tx_n);
         bekle(10);
-        float v[3], m;
-        adc_ortala(40, v, &m);
+        float m;
+        adc_ortala(40, 0, &m);
         adc_durdur();
         led(false);
         volt = m / MON_ORAN;
+        guc_ayarla(volt);
+        // Çok yüksek (antenin yanındaki metal az önce çekildi gibi): darbenin sonunu bekleme, hemen kıs
+        if (volt > TX_GERILIM * 1.25f)
+            tx_guc(tx_n);
         while (ms() - t0 < TX_ACIK_MS)
             UYU();
         tx_guc(0);
-        // ---- gücü hedefe yaklaştır (bir seferde en çok %40)
-        float o = volt > 0.2f ? tx_hedef() / volt : 1.4f;
-        if (o > 1.4f)
-            o = 1.4f;
-        if (o < 0.7f)
-            o = 0.7f;
-        int yeni = (int)(tx_n * o + 0.5f);
-        tx_n = yeni < 1 ? 1 : yeni > 40 ? 40 : yeni;
-        bool iyi = volt > tx_hedef() * 0.7f;
-        hatali = (volt < tx_hedef() * 0.35f && sayac > 6) ? hatali + 1 : 0;
-        if (sayac == 6 && iyi)
+        bool iyi = volt > TX_GERILIM * 0.7f;
+        hatali = volt < TX_GERILIM * 0.35f ? hatali + 1 : 0;
+        if (iyi && !duyuruldu) {
+            duyuruldu = true;
             for (int i = 0; i < 3; i++) {
                 // üç bip: yayın gerçekten çıkıyor
                 bip(2700, 50);
                 bekle(50);
             }
+        }
         // ---- pil ve uyarılar
         if (sayac % 10 == 0)
             pil_olc(pil = pil_volt());
@@ -215,11 +251,8 @@ bastan:
             }
         } else if (sayac % 1800 == 1799) {
             // yarım saatte bir yeniden ayarla: odada açılıp soğuğa çıkınca bobin ve kondansatörler biraz kayar
-            int n = tx_n;
             tx_frekans_sabit();
             ayar_yayin();
-            adc_durdur();
-            tx_n = n;
             tx_frekans(cihaz_frekans(ayar.no));
         } else if (sayac > 10 && pil_uyari())
             son_tus = ms();  // öttüyse ekran da açılsın, neden öttüğü görünsün
@@ -229,37 +262,8 @@ bastan:
             ekran_ac(acik);
             ekran = acik;
         }
-        if (acik) {
-            char s[40];
-            ekran_sil();
-            yazi_orta(2, 3, "YAYIN");
-            if (sayac & 1)
-                kutu(120, 0, 6, 6);
-            if (hatali >= 3) {
-                yazi_orta(32, 1, "ANTENDE GERİLİM YOK");
-                yazi_orta(44, 1, "X ANTENİNE BAK");
-            } else {
-                snprintf(s, sizeof s, "NO %d    %s", ayar.no,
-                         sayac < 6 ? "AYARLANIYOR"
-                         : iyi     ? "YAYIN TAMAM"
-                                   : "YAYIN ZAYIF");
-                yazi_orta(30, 1, s);
-                if (test) {
-                    yazi_orta(43, 1, "TUŞ: GRUP TESTİ");
-                    ters(0, 41, 128, 11);
-                } else {
-                    snprintf(s, sizeof s, "ANTEN %s V   GÜÇ %d", ond(volt, 1), tx_n);
-                    yazi_orta(43, 1, s);
-                }
-            }
-            if (pil_durum == PIL_USB)
-                yazi_orta(56, 1, "USB");
-            else {
-                snprintf(s, sizeof s, "PİL %s V%s", ond(pil, 2), pil_yazi());
-                yazi_orta(56, 1, s);
-            }
-            ekran_gonder();
-        }
+        if (acik)
+            yayin_ekrani(sayac, volt, hatali, test);
         sayac++;
         if (!test)
             ilk_acilis = false;
@@ -272,6 +276,12 @@ bastan:
             if (ol) {
                 // ekran kapalıyken ilk basış sadece ekranı açar
                 son_tus = ms();
+                if (!ekran) {
+                    guc_tasarruf(false);
+                    ekran_ac(ekran = true);
+                    yayin_ekrani(sayac, volt, hatali, false);
+                    ol = 0;
+                }
                 if (cik(&zorla, ol))
                     goto son;
                 if (test && ol == 1)
@@ -287,8 +297,8 @@ bastan:
         if (is) {
             ilk_acilis = false;
             if (is == 2) {
-                static const char *const m[] = {"GRUP TESTİ", "BEKLEME", "CİHAZ NO", "ÇIK"};
-                is = menu("YAYIN", m, 4) + 1;
+                static const char *const m[] = {"GRUP TESTİ", "BEKLEME", "CİHAZ NO", "KENDİNİ TEST", "ÇIK"};
+                is = menu("YAYIN", m, 5) + 1;
             }
             if (is == 1) {
                 grup();
@@ -303,6 +313,11 @@ bastan:
             }
             if (is == 3) {
                 no_sec();
+                goto bastan;
+            }
+            if (is == 4) {
+                tx_frekans_sabit();
+                oz_test();
                 goto bastan;
             }
             t0 = ms();

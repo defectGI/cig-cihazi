@@ -5,8 +5,8 @@
   (paper "A4")
   (title_block
     (title "Ekran, hareket sensörü, yan kol, tuş, buzzer")
-    (date "2026-12-27")
-    (rev "2")
+    (date "2026-12-30")
+    (rev "3")
     (company "457 kHz cihaz")
   )
   (lib_symbols
@@ -1021,7 +1021,7 @@
     (uuid 68f6f28e-1ae6-554f-a25d-142d83566cf2)
     (property "Reference" "BZ1" (at 135.0 133.89 0) (effects (font (size 1.27 1.27))))
     (property "Value" "MLT-8530" (at 137.0 135.89 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Buzzer_Beeper:MagneticBuzzer_CUI_CMT-8504-100-SMT"
+    (property "Footprint" "cig:Buzzer_8.5x8.5mm_4ped"
       (at 127.0 135.89 0)
       (effects (font (size 1.27 1.27)) hide)
     )

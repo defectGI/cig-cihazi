@@ -1,0 +1,45 @@
+1) Ekranlar
+  acilis       t=    0.9 s  darbe 0
+  yayin_test   t=    5.4 s  darbe 47
+  yayin        t=   20.4 s  darbe 104
+  pil          t=   35.0 s  darbe 159
+  anten        t=   57.0 s  darbe 223
+  grup         t=   71.0 s  darbe 269
+  menu_yayin   t=   82.0 s  darbe 321
+  bekleme      t=   98.0 s  darbe 373
+  oz_test_1    t=  122.0 s  darbe 470
+  oz_test_2    t=  148.0 s  darbe 567
+  arama_yok    t=  157.0 s  darbe 611
+  arama_3      t=  171.0 s  darbe 655
+  menu_arama   t=  182.0 s  darbe 699
+  tarama       t=  198.5 s  darbe 743
+  ince         t=  212.5 s  darbe 787
+  buldun_mu    t=  225.2 s  darbe 831
+  isaretlendi  t=  239.1 s  darbe 875
+  isaret_sonrasi t=  257.1 s  darbe 919
+  geri_don     t=  291.1 s  darbe 963
+  hareketsiz   t=  422.1 s  darbe 1007
+  geri_yayin   t=  582.1 s  darbe 1118
+  hareketsizlikten sonra atilan darbe: 155
+1b) Tus takili kalirsa
+  yayindayken 20. sn'den sonra hep basili        darbe 217, en uzun ara 6.5 sn, son darbeden beri 0.5 sn, yukleme modu 0
+  cihaz tus basili aciliyor, hic birakilmiyor    darbe 100, en uzun ara 1.0 sn, son darbeden beri 0.3 sn, yukleme modu 0
+  aramada hareketsiz, 60. sn'den sonra basili    darbe 187, en uzun ara 199.7 sn, son darbeden beri 0.1 sn, yukleme modu 0
+  basili ac, birak, tekrar bas (USB yukleme)     darbe  47, en uzun ara 1.0 sn, son darbeden beri 0.8 sn, yukleme modu 1
+1c) Guc: yayinda hangi blok zamanin yuzde kaci acik  (ekran kapandiktan sonra 10 dakika)
+  yavas saat %90.0, yayin %10.0, ADC %5.0, yukseltec %0.00, ekran %0.0, yavasken yanlis is 0
+1d) Pil 40 saatte 4.2 V'tan 3.05 V'a iniyor, tusa hic basilmiyor: kac kere oter?
+  duzgun dusus                 azaldi 1, bitiyor 5, son 11 uyari | en sik 30 dakikada bir, en uzunu 0.3 sn, yavasken yanlis is 0
+  sinirda gidip gelen (soguk)  azaldi 1, bitiyor 5, son 16 uyari | en sik 30 dakikada bir, en uzunu 0.3 sn, yavasken yanlis is 0
+1e) Kol yanlislikla ARA'da, yuruyor, etrafta cihaz yok, 21 dakika
+  ara_hatirlatma t=291050.1 s  darbe 297828
+  hatirlatma 4 kere
+2) Ok, darbeler arasinda gyro ile dogru kaliyor mu?  (hedef 12 m, arayan 40 derece/sn donuyor)
+  1 saniyede 40 derece donerken ortalama hata 0.2, en cok 0.4 derece
+2b) Numara tanima: 2 bizim + 1 yabanci cihaz, 5-25 m, 20 sn, 200 sahne
+  bizimkiler: dogru numara 387, yanlis numara 0, '?' 11  |  yabanciya numara verilen 5/197
+3) Sanal arama: 60 x 60 m alanda gomulu cihazlar, 1 m derin, arayan oku takip ediyor
+  1 cihaz: 20/20 sahnede hepsi bulundu (10 dk icinde), toplam 20/20 cihaz | ilki ort. 105 sn, sonuncusu 105 sn | bosa isaretleme 0
+  2 cihaz: 20/20 sahnede hepsi bulundu (10 dk icinde), toplam 40/40 cihaz | ilki ort. 100 sn, sonuncusu 208 sn | bosa isaretleme 0
+  3 cihaz: 20/20 sahnede hepsi bulundu (10 dk icinde), toplam 60/60 cihaz | ilki ort. 98 sn, sonuncusu 300 sn | bosa isaretleme 0
+  4 cihaz: 20/20 sahnede hepsi bulundu (10 dk icinde), toplam 80/80 cihaz | ilki ort. 103 sn, sonuncusu 419 sn | bosa isaretleme 2

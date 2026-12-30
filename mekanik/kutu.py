@@ -586,7 +586,8 @@ YARDIMCI = {"yardimci-ferrit-kalibi": kalip, "yardimci-sarma-mili": mil}
 D = {}
 D["pcb"] = box(PX, PX + PCBW, PY, PY + PCBL, PZ, PT).edges("|Z").fillet(2.0)
 D["pil"] = box((BX0 + BX1) / 2 - 30.5, (BX0 + BX1) / 2 + 30.5, BY1 - 48.2, BY1 - 0.2, 0.2, 17.2)
-klemens = lambda n: box(kx(KART[n][0]) - 5.05, kx(KART[n][0]) + 5.05, ky(KART[n][1]) - 3.75, ky(KART[n][1]) + 3.75, PT, PT + 14.1)
+# KF301-5.0-2P (veri sayfası): tel ağzı pimden 3,6 önde, sırtı 4,0 arkada, bir yanda 0,67'lik tırnak, 10 yüksek.  Dördünün de ağzı öne bakar
+klemens = lambda n: box(kx(KART[n][0]) - 5.67, kx(KART[n][0]) + 5.0, ky(KART[n][1]) - 4.0, ky(KART[n][1]) + 3.6, PT, PT + 10.0)
 D["klemens"] = klemens("J5").union(klemens("J4")).union(klemens("J3")).union(klemens("J2"))
 D["ekran"] = (
     box(OX - 13.65, OX + 13.65, OT - 27.8, OT, PT + 11, PT + 12.2)
@@ -600,8 +601,8 @@ D["miknatis"] = cq.Workplane("XZ").workplane(offset=-(DY + 1.5)).center(DX0 - 0.
 D["buzzer"] = box(bx - 4.25, bx + 4.25, by - 4.25, by + 4.25, PT, PT + 3.3)
 D["yay"] = yc(GU + 0.05, GU + YAY - 0.05, DY, DZ, 11.0).cut(yc(GU - 1, GU + 20, DY, DZ, 9.0))
 bacak = lambda n, l, dz, boy: [cyl(kx(KART[n][0]) + o, ky(KART[n][1]), PZ - boy, PZ, dz) for o in l]
-D["bacaklar"] = bacak("J2", (-2.54, 2.54), 1.3, 1.9)[0]
-for q in bacak("J2", (2.54,), 1.3, 1.9) + bacak("J6", (-3.81, -1.27, 1.27, 3.81), 0.9, 1.5):
+D["bacaklar"] = bacak("J2", (-2.54,), 1.3, 2.3)[0]
+for q in sum((bacak(n, (-2.54, 2.54), 1.3, 2.3) for n in ("J2", "J3", "J4", "J5")), []) + bacak("J6", (-3.81, -1.27, 1.27, 3.81), 0.9, 1.5):
     D["bacaklar"] = D["bacaklar"].union(q)
 D["ferritX"] = cq.Workplane("XZ").circle(5).extrude(-(X1 - X0)).translate((XC, X0, XZ))
 D["ferritY"] = cq.Workplane("YZ").circle(5).extrude(Y1 - Y0).translate((Y0, YY, YZ))

@@ -5,8 +5,8 @@
   (paper "A4")
   (title_block
     (title "X anteni, ayar kondansatörleri ve alıcı")
-    (date "2026-12-27")
-    (rev "2")
+    (date "2026-12-30")
+    (rev "3")
     (company "457 kHz cihaz")
   )
   (lib_symbols
@@ -635,8 +635,8 @@
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Datasheet" "~" (at 25.4 53.34 0) (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "WJ500V-5.08-2P" (at 25.4 53.34 0) (effects (font (size 1.27 1.27)) hide))
-    (property "LCSC" "C8465" (at 25.4 53.34 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "KF301-5.0-2P" (at 25.4 53.34 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C474881" (at 25.4 53.34 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid ebce049d-3d3b-54ea-ab32-30004a841a41))
     (pin "2" (uuid 9f7235fe-a4aa-5cd7-93f1-26dd8d62c959))
     (instances
@@ -654,11 +654,11 @@
     (dnp no)
     (uuid 51d63730-05b2-5e96-9552-5ef763a608a3)
     (property "Reference" "C22" (at 48.006 53.467 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "1n5 C0G" (at 48.006 55.753 0) (effects (font (size 1.27 1.27)) (justify left)))
+    (property "Value" "1n C0G" (at 48.006 55.753 0) (effects (font (size 1.27 1.27)) (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "~" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "GRM1885C1H152JA01D" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
-    (property "LCSC" "C162204" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "CL10C102JB8NNNC" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
+    (property "LCSC" "C163508" (at 45.72 54.61 0) (effects (font (size 1.27 1.27)) hide))
     (pin "1" (uuid 487e7118-39e7-5ccb-8126-4a70d0a83c7c))
     (pin "2" (uuid b3c59f5f-ba83-5385-9e09-4c74b66d99f1))
     (instances

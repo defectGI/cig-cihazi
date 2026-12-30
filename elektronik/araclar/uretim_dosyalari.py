@@ -9,6 +9,7 @@ yerlesim-cizimi.pdf     hangi parça nerede (kartın üstünde parça numarası 
 """
 
 import csv
+import math
 import re
 import subprocess
 import tempfile
@@ -17,14 +18,14 @@ from pathlib import Path
 
 import pcbnew
 
+import dizgici
 from kicad_oku import KICAD, PROJE, sema
 
 CIKTI = KICAD.parent / "uretim"
 KART = KICAD / f"{PROJE}.kicad_pcb"
 KATMAN = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts"
 
-# JLCPCB'nin parça açısı bazı kılıflarda KiCad'den farklı. Yeni kılıf eklenirse firmanın önizlemesinde bakıp buraya yaz.
-JLC_ACI = [(r"^SOT-23", 180), (r"^LQFP-", 270), (r"^SOIC-", 270), (r"^USB_C_Receptacle_HRO", 180)]
+YONSUZ = re.compile(r"^[RC]_0\d{3}_")  # direnç ve kondansatör: ters dizilse de olur
 # Bu ayak izlerinde KiCad'in orijini 1 numaralı bacakta; dizgi makinesi gövdenin ortasını ister.
 ORTALA = ("TerminalBlock", "Button_Switch_THT", "Connector_PinSocket_2.54mm")
 
@@ -61,6 +62,7 @@ def bom(parca):
 
 
 def cpl(kart, parca, dosya, jlc):
+    yonlu = 0
     with open(CIKTI / dosya, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
@@ -74,10 +76,25 @@ def cpl(kart, parca, dosya, jlc):
                 xs, ys = zip(*(p.GetPosition() for p in q.Pads()))
                 x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
             aci = q.GetOrientationDegrees()
-            if jlc:
-                aci += next((d for k, d in JLC_ACI if re.match(k, iz)), 0)
+            if jlc and not YONSUZ.match(iz):
+                ox, oy = q.GetPosition()
+                don = lambda x, y, a: (x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a))  # saatin tersine (y aşağı)
+                a, ped = math.radians(aci), {}
+                for p in q.Pads():
+                    ped.setdefault(p.GetNumber(), []).append(don((p.GetPosition().x - ox) / 1e6, (p.GetPosition().y - oy) / 1e6, -a))
+                try:
+                    ek, kay = dizgici.otur(parca[ref]["lcsc"], ped)
+                except ValueError as e:
+                    raise SystemExit(f"{ref} ({parca[ref]['lcsc']} {parca[ref]['mpn']}): {e}")
+                if math.hypot(*kay) > 0.3:  # daha azı iki kütüphanenin yuvarlaması
+                    dx, dy = don(*kay, a)
+                    x, y = ox + 1e6 * dx, oy + 1e6 * dy
+                aci += ek
+                yonlu += 1
             yuz = "Bottom" if q.IsFlipped() else "Top"
             w.writerow([ref, f"{x / 1e6:.3f}mm", f"{-y / 1e6:.3f}mm", yuz, f"{aci % 360:.0f}"])
+    if jlc:
+        print(f"dizgi: {yonlu} yönlü parça fabrikanın çizimiyle eşlendi")
 
 
 def cizimler(kart, parca):
@@ -106,7 +123,7 @@ def cizimler(kart, parca):
         for p in f.Pads():
             k = p.GetBoundingBox()
             x, y, w, h = mm(k.GetLeft()), mm(k.GetTop()), mm(k.GetWidth()), mm(k.GetHeight())
-            bir = p.GetNumber() in ("1", "A1") and len(f.Pads()) > 2
+            bir = p.GetNumber() in ("1", "A1") and (len(f.Pads()) > 2 or ref[0] == "D")
             ax.add_patch(Rectangle((x, y), w, h, fc="#e2574c" if bir else "#cfd6de", ec="none"))
             xs += [x, x + w]
             ys += [y, y + h]
@@ -115,13 +132,26 @@ def cizimler(kart, parca):
             continue
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="none", ec="#51606f", lw=0.5))
+        # telin gireceği ağız ve USB'nin ağzı: firmanın önizlemesiyle karşılaştırmak için
+        agiz = "tel" if "TerminalBlock" in f.GetFPID().GetUniStringLibId() else "fiş" if ref == "J1" else ""
+        if agiz:
+            yon = 1 if round(f.GetOrientationDegrees()) % 360 == 0 else -1  # +1: aşağı bakıyor
+            ucu = (y1 + 2.2 if yon > 0 else y0 - 2.2) if agiz == "tel" else min(y1 + 1.6, boy - 0.2)
+            ok = {"arrowstyle": "<|-", "color": "#0b6e4f", "lw": 2}
+            ax.annotate("", ((x0 + x1) / 2, ucu), ((x0 + x1) / 2, (y0 + y1) / 2 + yon * 1.3), arrowprops=ok, zorder=9)
+            ax.text((x0 + x1) / 2 + 0.8, ucu - yon * 0.5, agiz, fontsize=8, color="#0b6e4f", ha="left", va="center", fontweight="bold")
         dik = (y1 - y0) > 1.3 * (x1 - x0)
         uzun, kisa = max(x1 - x0, y1 - y0), min(x1 - x0, y1 - y0)
         punto = min(11, 0.9 * kisa * olcek * 2.83, 1.5 * uzun * olcek * 2.83 / len(ref))
         ax.text((x0 + x1) / 2, (y0 + y1) / 2, ref, fontsize=punto, ha="center", va="center", rotation=90 if dik else 0, fontweight="bold")
     rev = kart.GetTitleBlock().GetRevision()
     fig.text(15 / 210, 280 / 297, f"Yerleşim çizimi, kart sürümü {rev}", fontsize=15, fontweight="bold")
-    fig.text(15 / 210, 273 / 297, f"Üst yüz, {olcek:.1f} kat büyük. Kırmızı: 1 numaralı bacak. Bütün parçalar üst yüzde.", fontsize=9.5)
+    fig.text(
+        15 / 210,
+        273 / 297,
+        f"Üst yüz, {olcek:.1f} kat büyük. Kırmızı: 1 numaralı bacak (diyotta çizgili uç). Yeşil ok: telin ya da fişin girdiği ağız.",
+        fontsize=9.5,
+    )
     fig.savefig(CIKTI / "yerlesim-cizimi.pdf")
 
 
