@@ -42,6 +42,21 @@ typedef struct {
 static gomulu G[6];
 static int NG;
 static double ax, ay, bas_, donme;  // arayanın yeri, baktığı yön (derece, sola +), dönme hızı (°/s)
+static double yuk_, burun_, yan_;  // cihazın karın üstündeki yüksekliği (m), burnu yukarı ve yana yatıklığı (derece): test/saskin.c kullanır
+static int son_hz;  // buzzer'ın en son çaldığı ses
+
+// Cihazın üç ekseninin dünyadaki yönü: 0 öne (X), 1 sağa (Y), 2 kapaktan yukarı (Z)
+static void eksenler(double e[3][3]) {
+    double b = bas_ * PI2_ / 360, p = burun_ * PI2_ / 360, q = yan_ * PI2_ / 360;
+    double sag[3] = {sin(b), -cos(b), 0}, ust[3] = {-sin(p) * cos(b), -sin(p) * sin(b), cos(p)};
+    e[0][0] = cos(p) * cos(b);
+    e[0][1] = cos(p) * sin(b);
+    e[0][2] = sin(p);
+    for (int i = 0; i < 3; i++) {
+        e[1][i] = sag[i] * cos(q) + ust[i] * sin(q);
+        e[2][i] = ust[i] * cos(q) - sag[i] * sin(q);
+    }
+}
 
 static double rnd(void) {
     double u = (rand() + 1.0) / (RAND_MAX + 2.0), v = (rand() + 1.0) / (RAND_MAX + 2.0);
@@ -71,19 +86,21 @@ static void dunya(void) {  // 1 ms'lik I/Q paketi üret ve dsp.c'ye ver
     sa += 1 / BLOK_HZ;
     const double GN[3] = {13.8e-9, 20.7e-9, 17.8e-9}, K = 2 * (BLOK_ORNEK / 4) / ADC_VOLT,
                  kok = sqrt(2 * (BLOK_ORNEK / 4)), H5 = TX_MOMENT / (PI2_ * 125);
-    double re[3] = {0}, im[3] = {0}, gen[3] = {0}, b = bas_ * PI2_ / 360;
+    double re[3] = {0}, im[3] = {0}, gen[3] = {0}, ek[3][3];
+    eksenler(ek);
     int doy_ = 0;
     for (int k = 0; k < NG; k++) {
         gomulu *g = &G[k];
         if (fmod(sa - g->faz + 1000 * g->T, g->T) >= g->L)
             continue;
-        double d[3] = {ax - g->x, ay - g->y, -g->z}, r = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]),
+        double d[3] = {ax - g->x, ay - g->y, -g->z - yuk_}, r = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]),
                y = g->yon * PI2_ / 360, e = g->egim * PI2_ / 360, m[3] = {cos(e) * cos(y), cos(e) * sin(y), sin(e)},
                md = (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / r, B[3];
         for (int i = 0; i < 3; i++)
             B[i] = TX_MOMENT / (2 * PI2_ * r * r * r) * (3 * md * d[i] / r - m[i]);
-        double V[3] = {(B[0] * cos(b) + B[1] * sin(b)) / H5 * KAL_X, (B[0] * sin(b) - B[1] * cos(b)) / H5 * KAL_Y,
-                       B[2] / H5 * KAL_Z};
+        double V[3], KV[3] = {KAL_X, KAL_Y, KAL_Z};
+        for (int i = 0; i < 3; i++)
+            V[i] = (B[0] * ek[i][0] + B[1] * ek[i][1] + B[2] * ek[i][2]) / H5 * KV[i];
         for (int i = 0; i < 3; i++) {
             double f = PI2_ * (fmod(g->kay * sa, 1) + TASIYICI_HZ * i * SIRA_GECIKME_S) + k;
             re[i] += V[i] * cos(f);
@@ -198,6 +215,7 @@ float pil_volt(void) {
 void buzzer(int f) {
     if (!f)
         return;
+    son_hz = f;
     yanlis_is += yavas_;
     if (T - son_ses > 3000) {
         if (uyari_say && T - uyari_bas < uyari_en_sik)
@@ -231,7 +249,10 @@ void imu_gyro(bool a) { (void)a; }
 // 0.4 °/s: gyro'nun sabit hatası, kod bunu öğrenmeli
 bool imu_oku(imu_t *o) {
     float s = hareketli ? 0.04f * (float)rnd() : 0;
-    *o = (imu_t){{s, s, 1 + s}, {0.3f, -0.2f, (float)donme + 0.4f}};
+    double e[3][3];
+    eksenler(e);
+    *o = (imu_t){{(float)e[0][2] + s, (float)e[1][2] + s, (float)e[2][2] + s},
+                 {(float)(donme * e[0][2]) + 0.3f, (float)(donme * e[1][2]) - 0.2f, (float)(donme * e[2][2]) + 0.4f}};
     return true;
 }
 
@@ -323,7 +344,7 @@ static bool alindi[6];
 static int faz;
 
 static void arayan(void) {
-    tus_ = T < bas_t;
+    tus_ = T < bas_t || (bas_t && T > bas_t + 300 && T < bas_t + 1300);  // kısa bas, sonra "BULDUN MU?" için basılı tut
     double dt = 0.05;
     if (T < bekle_t) {
         hiz = donme = 0;
@@ -429,6 +450,7 @@ static float egri_duz(void) { return 4.2f - 1.15f * (T - egri_t0) / (40 * 3600e3
 
 static float egri_titrek(void) { return egri_duz() + 0.08f * sinf((T - egri_t0) / 90e3f); }
 
+#ifndef SASKIN  // test/saskin.c bu dosyayı kendi içine alır, kendi main'ini yazar
 int main(void) {
     dsp_hazirla();
     srand(3);
@@ -691,3 +713,4 @@ int main(void) {
     }
     return 0;
 }
+#endif

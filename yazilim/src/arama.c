@@ -80,10 +80,12 @@ static void yeni_darbe(const verici_t *v) {
             h.dip = h.yum;
         if (h.yum > h.dip * 1.12f + 0.8f && r > 4 && ms() - h.ters_t > 5000) {
             h.dip = h.yum;
-            h.ters = true;
-            h.ters_t = ms();
-            if (imu_var)
-                h.aci = sar(h.aci + 180);
+            if (r > h.r) {  // son ölçüde de uzaklaşıyoruz. Yaklaşmaya başladıysa (dönmüş) dokunma: yumuşatma geriden gelir
+                h.ters = true;
+                h.ters_t = ms();
+                if (imu_var && fabsf(sar(h.aci + donus - h.donus0)) < 90)
+                    h.aci = sar(h.aci + 180);  // ok zaten arkayı gösteriyorsa kişi henüz dönmemiştir: çevirme, sadece uyar
+            }
         }
     }
     h.r = r;
@@ -129,7 +131,7 @@ static void arama_ekrani(const verici_t *l, int n, const verici_t *v, uint32_t b
             serit = 60;
         yazi_orta(12, 2, isaretli ? "BAŞKA YOK" : "ARAMA");
         snprintf(s, sizeof s, "ŞERİT %d M", serit);
-        yazi_orta(32, 1, s);
+        yazi_orta(32, 1, isaretli ? "TUŞ: İŞARETİ GERİ AL" : s);
         if (m < normal * 0.7f) {
             yazi_orta(43, 1, "PARAZİT VAR");
             ters(0, 42, 128, 10);
@@ -260,6 +262,23 @@ static void ayrinti(void) {  // mühendis sayfası
     tus_birak();
 }
 
+// Eldiven ya da panikle basılan tuş kurbanı listeden silmesin: işaret ancak tuşu basılı tutarak onaylanır.
+static bool onayla(void) {
+    uint32_t b = ms();
+    mesaj("BULDUN MU?", "EVET: BASILI TUT", "HAYIR: BEKLE");
+    bip(2000, 60);
+    while (ms() - b < 4000 && sw_arama()) {
+        hareket_oku();
+        int o = tus_olay();
+        if (o == 2)
+            return true;
+        if (o == 1)
+            return false;
+        UYU();
+    }
+    return false;
+}
+
 bool arama(void) {  // dönüş: true = hareketsizlikten çıkıldı
     mesaj("ARAMA", "ANTEN AYARI", "");
     ayar_arama();
@@ -348,6 +367,8 @@ bool arama(void) {  // dönüş: true = hareketsizlikten çıkıldı
         }
         if (o == 1 && v) {
             if (h.r <= ISARET_MESAFE) {
+                if (!onayla())
+                    goto devam;  // yanlışlıkla basılmış
                 isaretle(v->no, true);
                 mesaj("İŞARETLENDİ", kim(v) ? "NO" : "", kim(v) ? isim(v) : "");
                 bip(2000, 80);
@@ -360,6 +381,10 @@ bool arama(void) {  // dönüş: true = hareketsizlikten çıkıldı
                 bip(700, 200);
                 bekle(900);
             }
+        } else if (o == 1) {
+            for (int i = 0; i < n; i++)  // BAŞKA YOK ekranı: yanlış işaretlediysen tuş geri getirir
+                if (l[i].isaret)
+                    isaretle(l[i].no, false);
         } else if (o == 2) {
             static const char *const m[] = {"SONRAKİ CİHAZ", "TARAMA",  "İŞARETLERİ KALDIR", "ANALOG SES",
                                             "BEKLEME",       "AYRINTI", "KALİBRASYON",       "ÇIK"};
@@ -409,6 +434,7 @@ bool arama(void) {  // dönüş: true = hareketsizlikten çıkıldı
             }
             hareket = ms();
         }
+    devam:
         if (ms() - hareket > HAREKETSIZ_SN * 1000u) {
             ses_sustur();
             if (hareketsiz_mi())
